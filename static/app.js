@@ -29,11 +29,31 @@ function selectPostMode(mode) {
   scanVideos();
 }
 
-function onScheduleAutoToggle() {
-  const isAuto = document.getElementById('scheduleAutoCheck').checked;
-  document.getElementById('scheduleDate').disabled = isAuto;
-  document.getElementById('scheduleTime').disabled = isAuto;
+function onScheduleModeChange() {
+  const isHuman = document.getElementById('scheduleHumanSmart')?.checked;
+  const isAuto = document.getElementById('scheduleAutoCheck')?.checked;
+  const disableManual = isHuman || isAuto;
+  document.getElementById('scheduleDate').disabled = disableManual;
+  document.getElementById('scheduleTime').disabled = disableManual;
+  document.getElementById('scheduleAutoCheck').disabled = !!isHuman;
   scanVideos();
+}
+
+function onAutoCaptionToggle() {
+  const on = document.getElementById('autoGenerateCaption')?.checked;
+  const ta = document.getElementById('captionText');
+  if (ta) {
+    ta.disabled = !!on;
+    ta.placeholder = on
+      ? 'Đang bật Tự động viết Caption & Hashtag riêng theo tên từng Sản phẩm trên TikTok Shop...'
+      : 'Nhập mô tả sản phẩm và các hashtag...';
+  }
+}
+
+function onDeleteToggle() {
+  const delOn = document.getElementById('deleteAfterUpload')?.checked;
+  const row = document.getElementById('moveUploadedRow');
+  if (row) row.style.opacity = delOn ? '0.45' : '1';
 }
 
 function onSchedulePickerChange() {
@@ -81,21 +101,28 @@ async function api(url, method = 'GET', body = null) {
 }
 
 function collectSettingsFromUI() {
-  const isAuto = document.getElementById('scheduleAutoCheck').checked;
+  const isHuman = document.getElementById('scheduleHumanSmart')?.checked;
+  const isAuto = document.getElementById('scheduleAutoCheck')?.checked;
   const sDate = document.getElementById('scheduleDate').value;
   const sTime = document.getElementById('scheduleTime').value || '20:55';
+  const schedMode = isHuman ? 'human_smart' : (isAuto ? 'auto' : 'custom');
   return {
     mcp_url: document.getElementById('mcpUrl').value.trim(),
     bearer_token: document.getElementById('bearerToken').value.trim(),
     default_profile_id: document.getElementById('profileSelect').value,
     video_folder: document.getElementById('videoFolder').value.trim(),
-    v_limit: parseInt(document.getElementById('vLimit').value || '5', 10),
+    v_limit: parseInt(document.getElementById('vLimit').value || '0', 10),
     post_mode: currentPostMode,
-    schedule_mode: isAuto ? 'auto' : 'custom',
+    schedule_mode: schedMode,
     schedule_date: sDate,
     schedule_time: sTime,
-    schedule_start_time: isAuto ? 'AUTO' : `${sDate} ${sTime}`,
-    schedule_gap_minutes: parseInt(document.getElementById('scheduleGapMinutes').value || '120', 10),
+    schedule_start_time: schedMode === 'custom' ? `${sDate} ${sTime}` : 'AUTO',
+    schedule_gap_minutes: parseInt(document.getElementById('scheduleGapMinutes').value || '60', 10),
+    max_posts_per_day: parseInt(document.getElementById('maxPostsPerDay')?.value || '10', 10),
+    group_by_product: document.getElementById('groupByProduct')?.checked !== false,
+    auto_generate_caption: !!document.getElementById('autoGenerateCaption')?.checked,
+    skip_missing_product: document.getElementById('skipMissingProduct')?.checked !== false,
+    delete_after_upload: !!document.getElementById('deleteAfterUpload')?.checked,
     visibility: document.getElementById('visibilitySelect').value,
     high_quality: document.getElementById('highQuality').checked,
     allow_comment: document.getElementById('allowComment').checked,
@@ -133,11 +160,19 @@ function applySettingsToUI(s) {
   const todayIso = new Date().toISOString().slice(0, 10);
   document.getElementById('scheduleDate').value = s.schedule_date || todayIso;
   document.getElementById('scheduleTime').value = s.schedule_time || '20:55';
+  const isHuman = (s.schedule_mode || 'human_smart') === 'human_smart';
   const isAuto = s.schedule_mode === 'auto';
+  if (document.getElementById('scheduleHumanSmart')) document.getElementById('scheduleHumanSmart').checked = isHuman;
   document.getElementById('scheduleAutoCheck').checked = isAuto;
-  document.getElementById('scheduleDate').disabled = isAuto;
-  document.getElementById('scheduleTime').disabled = isAuto;
-  document.getElementById('scheduleGapMinutes').value = s.schedule_gap_minutes ?? 120;
+  document.getElementById('scheduleGapMinutes').value = s.schedule_gap_minutes ?? 60;
+  if (document.getElementById('maxPostsPerDay')) document.getElementById('maxPostsPerDay').value = s.max_posts_per_day ?? 10;
+  if (document.getElementById('groupByProduct')) document.getElementById('groupByProduct').checked = s.group_by_product !== false;
+  if (document.getElementById('autoGenerateCaption')) document.getElementById('autoGenerateCaption').checked = !!s.auto_generate_caption;
+  if (document.getElementById('skipMissingProduct')) document.getElementById('skipMissingProduct').checked = s.skip_missing_product !== false;
+  if (document.getElementById('deleteAfterUpload')) document.getElementById('deleteAfterUpload').checked = !!s.delete_after_upload;
+  onAutoCaptionToggle();
+  onDeleteToggle();
+  onScheduleModeChange();
 
   document.getElementById('visibilitySelect').value = s.visibility || 'Mọi người';
   document.getElementById('highQuality').checked = s.high_quality !== false;
@@ -405,6 +440,8 @@ async function scanVideos() {
       schedule_time: s.schedule_time,
       schedule_start_time: s.schedule_start_time,
       schedule_gap_minutes: s.schedule_gap_minutes,
+      max_posts_per_day: s.max_posts_per_day,
+      group_by_product: s.group_by_product,
     });
     if (!res.ok) {
       badge.className = 'badge badge-pink';
@@ -465,6 +502,11 @@ async function startUploadJob() {
       schedule_time: s.schedule_time,
       schedule_start_time: s.schedule_start_time,
       schedule_gap_minutes: s.schedule_gap_minutes,
+      max_posts_per_day: s.max_posts_per_day,
+      group_by_product: s.group_by_product,
+      auto_generate_caption: s.auto_generate_caption,
+      skip_missing_product: s.skip_missing_product,
+      delete_after_upload: s.delete_after_upload,
       visibility: s.visibility,
       high_quality: s.high_quality,
       allow_comment: s.allow_comment,

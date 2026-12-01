@@ -15,9 +15,11 @@ from pydantic import BaseModel
 from gpm_client import DEFAULT_MCP_URL, GPMLoginClient, discover_default_token, extract_product_id
 from tiktok_engine import (
     CancelledJobError,
+    HumanRoutineScheduler,
     JobSettings,
     TikTokUploadRunner,
     compute_schedule_slot,
+    group_videos_by_product,
     resolve_base_schedule_str,
 )
 
@@ -27,19 +29,24 @@ SETTINGS_FILE = BASE_DIR / "settings.json"
 
 
 def default_settings() -> Dict[str, Any]:
-    tomorrow = (datetime.now() + timedelta(hours=1)).strftime("%Y-%m-%d")
+    tomorrow = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
     return {
         "mcp_url": DEFAULT_MCP_URL,
         "bearer_token": discover_default_token(),
         "default_profile_id": "",
-        "video_folder": r"F:\Video OutPut SkillAutoVeo\final_videos",
-        "v_limit": 5,
-        "post_mode": "post_now",
-        "schedule_mode": "custom",
+        "video_folder": r"f:\GPMLoginGlobal\TikTokAutoUploader\Video UpLoad\lamdepcungbap",
+        "v_limit": 0,
+        "post_mode": "schedule",
+        "schedule_mode": "human_smart",
         "schedule_date": tomorrow,
-        "schedule_time": "20:55",
+        "schedule_time": "08:00",
         "schedule_start_time": "AUTO",
-        "schedule_gap_minutes": 120,
+        "schedule_gap_minutes": 60,
+        "max_posts_per_day": 10,
+        "group_by_product": True,
+        "auto_generate_caption": True,
+        "skip_missing_product": True,
+        "delete_after_upload": True,
         "visibility": "Mọi người",
         "high_quality": True,
         "allow_comment": True,
@@ -56,12 +63,12 @@ def default_settings() -> Dict[str, Any]:
         "action_delay_min_ms": 1200,
         "action_delay_max_ms": 2800,
         "typing_delay_ms": 35,
-        "post_delay_min_ms": 15000,
-        "post_delay_max_ms": 35000,
+        "post_delay_min_ms": 12000,
+        "post_delay_max_ms": 24000,
         "cookie_file": r"f:\GPMLoginGlobal\TiktokUntitled\cookies_tiktok.json",
         "use_cookie_login": False,
         "auto_backup_cookie": True,
-        "move_uploaded": True,
+        "move_uploaded": False,
         "uploaded_folder": r"F:\Video OutPut SkillAutoVeo\uploaded_videos",
         "close_browser_after": False,
         "watch_enabled": False,
@@ -120,8 +127,8 @@ def append_log(level: str, message: str) -> None:
         "message": message,
     }
     STATE["logs"].append(entry)
-    if len(STATE["logs"]) > 400:
-        STATE["logs"] = STATE["logs"][-400:]
+    if len(STATE["logs"]) > 600:
+        STATE["logs"] = STATE["logs"][-600:]
 
 
 def update_progress(current: int, total: int, status_text: str) -> None:
@@ -130,7 +137,7 @@ def update_progress(current: int, total: int, status_text: str) -> None:
     STATE["job"]["status_text"] = status_text
 
 
-app = FastAPI(title="GPM TikTok Shop Auto Uploader Pro", version="2.0.0")
+app = FastAPI(title="GPM TikTok Shop Auto Uploader Pro", version="2.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -164,26 +171,33 @@ class CookieActionModel(BaseModel):
 
 class ScanVideosModel(BaseModel):
     video_folder: str
-    v_limit: int = 5
-    post_mode: str = "post_now"
-    schedule_mode: str = "custom"
+    v_limit: int = 0
+    post_mode: str = "schedule"
+    schedule_mode: str = "human_smart"
     schedule_date: str = ""
     schedule_time: str = "20:55"
     schedule_start_time: str = "AUTO"
-    schedule_gap_minutes: int = 120
+    schedule_gap_minutes: int = 60
+    max_posts_per_day: int = 10
+    group_by_product: bool = True
 
 
 class StartJobModel(BaseModel):
     profile_id: str
     video_paths: List[str] = []
     video_folder: str = ""
-    v_limit: int = 5
-    post_mode: str = "post_now"
-    schedule_mode: str = "custom"
+    v_limit: int = 0
+    post_mode: str = "schedule"
+    schedule_mode: str = "human_smart"
     schedule_date: str = ""
     schedule_time: str = "20:55"
     schedule_start_time: str = "AUTO"
-    schedule_gap_minutes: int = 120
+    schedule_gap_minutes: int = 60
+    max_posts_per_day: int = 10
+    group_by_product: bool = True
+    auto_generate_caption: bool = False
+    skip_missing_product: bool = True
+    delete_after_upload: bool = False
     visibility: str = "Mọi người"
     high_quality: bool = True
     allow_comment: bool = True
@@ -200,8 +214,8 @@ class StartJobModel(BaseModel):
     action_delay_min_ms: int = 1200
     action_delay_max_ms: int = 2800
     typing_delay_ms: int = 35
-    post_delay_min_ms: int = 15000
-    post_delay_max_ms: int = 35000
+    post_delay_min_ms: int = 12000
+    post_delay_max_ms: int = 24000
     cookie_file: str = ""
     use_cookie_login: bool = False
     auto_backup_cookie: bool = True
@@ -216,11 +230,15 @@ class ExternalEnqueueModel(BaseModel):
     video_path: Optional[str] = None
     video_paths: List[str] = []
     caption_text: Optional[str] = None
+    auto_generate_caption: Optional[bool] = None
     post_mode: Optional[str] = None
     schedule_mode: Optional[str] = None
     schedule_date: Optional[str] = None
     schedule_time: Optional[str] = None
     schedule_start_time: Optional[str] = None
+    max_posts_per_day: Optional[int] = None
+    delete_after_upload: Optional[bool] = None
+    skip_missing_product: Optional[bool] = None
     visibility: Optional[str] = None
     high_quality: Optional[bool] = None
     allow_comment: Optional[bool] = None
@@ -259,13 +277,18 @@ def _build_job_settings_from_dict(d: Dict[str, Any]) -> JobSettings:
         profile_id=d["profile_id"],
         video_paths=d.get("video_paths") or [],
         video_folder=d.get("video_folder", ""),
-        v_limit=int(d.get("v_limit", 5)),
-        post_mode=d.get("post_mode", "post_now"),
-        schedule_mode=d.get("schedule_mode", "custom"),
+        v_limit=int(d.get("v_limit", 0)),
+        post_mode=d.get("post_mode", "schedule"),
+        schedule_mode=d.get("schedule_mode", "human_smart"),
         schedule_date=d.get("schedule_date", ""),
         schedule_time=d.get("schedule_time", "20:55"),
         schedule_start_time=d.get("schedule_start_time", "AUTO"),
-        schedule_gap_minutes=int(d.get("schedule_gap_minutes", 120)),
+        schedule_gap_minutes=int(d.get("schedule_gap_minutes", 60)),
+        max_posts_per_day=int(d.get("max_posts_per_day", 10)),
+        group_by_product=bool(d.get("group_by_product", True)),
+        auto_generate_caption=bool(d.get("auto_generate_caption", False)),
+        skip_missing_product=bool(d.get("skip_missing_product", True)),
+        delete_after_upload=bool(d.get("delete_after_upload", False)),
         visibility=d.get("visibility", "Mọi người"),
         high_quality=bool(d.get("high_quality", True)),
         allow_comment=bool(d.get("allow_comment", True)),
@@ -282,12 +305,12 @@ def _build_job_settings_from_dict(d: Dict[str, Any]) -> JobSettings:
         action_delay_min_ms=int(d.get("action_delay_min_ms", 1200)),
         action_delay_max_ms=int(d.get("action_delay_max_ms", 2800)),
         typing_delay_ms=int(d.get("typing_delay_ms", 35)),
-        post_delay_min_ms=int(d.get("post_delay_min_ms", 15000)),
-        post_delay_max_ms=int(d.get("post_delay_max_ms", 35000)),
+        post_delay_min_ms=int(d.get("post_delay_min_ms", 12000)),
+        post_delay_max_ms=int(d.get("post_delay_max_ms", 24000)),
         cookie_file=d.get("cookie_file", ""),
         use_cookie_login=bool(d.get("use_cookie_login", False)),
         auto_backup_cookie=bool(d.get("auto_backup_cookie", True)),
-        move_uploaded=bool(d.get("move_uploaded", True)),
+        move_uploaded=bool(d.get("move_uploaded", False)),
         uploaded_folder=d.get("uploaded_folder", ""),
         close_browser_after=bool(d.get("close_browser_after", False)),
         remote_debugging_port=d.get("remote_debugging_port"),
@@ -300,6 +323,7 @@ async def _execute_job(cfg: JobSettings) -> None:
     STATE["job"]["status"] = "running"
     STATE["job"]["started_at"] = datetime.now().strftime("%H:%M:%S")
     STATE["job"]["finished_at"] = None
+    STATE["job"]["last_summary"] = None
     update_progress(0, 0, "Đang khởi chạy Profile GPM Login...")
     append_log("info", f"🚀 Bắt đầu phiên chạy trên Profile ID: {cfg.profile_id}")
 
@@ -326,11 +350,15 @@ async def _execute_job(cfg: JobSettings) -> None:
                 "mode": cfg.post_mode,
                 "total": summary["total"],
                 "succeeded": summary["succeeded"],
+                "skipped": summary.get("skipped", 0),
                 "failed": summary["failed"],
             },
         )
         STATE["history"] = STATE["history"][:30]
-        append_log("success", f"🎉 Hoàn tất phiên chạy! Thành công: {summary['succeeded']}/{summary['total']}")
+        append_log(
+            "success",
+            f"🎉 Hoàn tất chiến dịch! Thành công: {summary['succeeded']} | Bỏ qua SP lỗi: {summary.get('skipped', 0)} | Lỗi: {summary['failed']}",
+        )
     except CancelledJobError as ce:
         STATE["job"]["status"] = "stopped"
         STATE["job"]["status_text"] = "Đã dừng bởi người dùng"
@@ -371,7 +399,7 @@ async def _watch_folder_loop() -> None:
             )
             if files:
                 append_log("info", f"👁️ Watch Folder phát hiện {len(files)} video mới -> tự động kích hoạt Upload!")
-                cfg = _build_job_settings_from_dict({**s, "profile_id": pid, "move_uploaded": True})
+                cfg = _build_job_settings_from_dict({**s, "profile_id": pid})
                 job_task = asyncio.create_task(_execute_job(cfg))
         except asyncio.CancelledError:
             break
@@ -396,53 +424,58 @@ MCP_TOOLS_CATALOG: List[Dict[str, Any]] = [
     },
     {
         "name": "scan_video_folder",
-        "description": "Quét thư mục chứa video (.mp4/.mov), tự động tách mã ID sản phẩm TikTok Shop từ tên file và xem trước lịch hẹn giờ dự kiến.",
+        "description": "Quét thư mục chứa video (.mp4/.mov), gom cụm sản phẩm và xem trước lịch hẹn giờ thông minh.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "video_folder": {"type": "string", "description": "Đường dẫn thư mục video (bỏ trống sẽ dùng thư mục mặc định trên UI)"},
-                "v_limit": {"type": "integer", "description": "Số lượng video muốn lấy (mặc định 5, điền 0 để lấy tất cả)"},
+                "video_folder": {"type": "string"},
+                "v_limit": {"type": "integer", "description": "0 = toàn bộ video"},
                 "post_mode": {"type": "string", "enum": ["post_now", "schedule", "draft"]},
-                "schedule_start_time": {"type": "string", "description": "AUTO hoặc YYYY-MM-DD HH:mm"},
-                "schedule_gap_minutes": {"type": "integer", "description": "Khoảng cách phút giữa các video hẹn giờ (mặc định 120)"},
+                "schedule_mode": {"type": "string", "enum": ["auto", "custom", "human_smart"]},
+                "schedule_start_time": {"type": "string"},
+                "schedule_gap_minutes": {"type": "integer"},
+                "max_posts_per_day": {"type": "integer"},
             },
         },
     },
     {
         "name": "start_tiktok_upload",
         "description": (
-            "Khởi chạy tự động thêm sản phẩm vào Trang trưng bày TikTok Shop, upload video lên TikTok Studio, gắn link sản phẩm, "
-            "điền mô tả + hashtag, cài đặt đầy đủ Quyền riêng tư / HD / Bình luận / Sử dụng lại / Khai báo nội dung / Nhãn AI (AIGC) / 18+ "
-            "và xuất bản theo chế độ Đăng ngay (post_now), Hẹn giờ (schedule) hoặc Lưu bản nháp (draft)."
+            "Khởi chạy chiến dịch tự động thêm sản phẩm Trang trưng bày, gom cụm 3 video cùng sản phẩm, tự sinh Caption + Hashtag theo tên sản phẩm, "
+            "bỏ qua các sản phẩm bị xoá/không tồn tại, hẹn lịch thông minh theo khung giờ sinh hoạt (tối đa N bài/ngày) và tự xoá file video sau khi đăng xong."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "profile_id": {"type": "string", "description": "ID của Profile GPM Login (bỏ trống sẽ dùng profile mặc định trên Dashboard)"},
-                "video_paths": {"type": "array", "items": {"type": "string"}, "description": "Danh sách đường dẫn file video cụ thể cần đăng (nếu bỏ trống sẽ quét từ video_folder)"},
-                "video_folder": {"type": "string", "description": "Thư mục chứa video cần đăng"},
-                "v_limit": {"type": "integer", "description": "Số lượng video tối đa xử lý trong đợt này (mặc định 5)"},
-                "caption_text": {"type": "string", "description": "Mô tả bài đăng kèm #hashtag"},
-                "post_mode": {"type": "string", "enum": ["post_now", "schedule", "draft"], "description": "post_now = Đăng ngay, schedule = Hẹn giờ đăng, draft = Lưu bản nháp"},
-                "schedule_start_time": {"type": "string", "description": "Thời gian hẹn video đầu tiên: 'AUTO' (hiện tại + 30p) hoặc 'YYYY-MM-DD HH:mm' (vd '2026-12-02 20:55')"},
-                "schedule_gap_minutes": {"type": "integer", "description": "Khoảng cách phút giữa các video hẹn giờ kế tiếp (vd 120)"},
-                "visibility": {"type": "string", "enum": ["Mọi người", "Bạn bè", "Chỉ mình tôi"], "description": "Người có thể nhìn thấy bài đăng này"},
-                "high_quality": {"type": "boolean", "description": "Nội dung tải lên chất lượng cao (HD)"},
-                "allow_comment": {"type": "boolean", "description": "Cho phép người dùng Bình luận"},
-                "allow_reuse": {"type": "boolean", "description": "Cho phép người dùng Sử dụng lại nội dung (Duet/Stitch)"},
-                "content_disclosure": {"type": "boolean", "description": "Bật Khai báo nội dung bài đăng quảng bá thương hiệu"},
-                "disclosure_your_brand": {"type": "boolean", "description": "Thương hiệu của bạn (khi bật content_disclosure)"},
-                "disclosure_branded": {"type": "boolean", "description": "Nội dung được tài trợ (khi bật content_disclosure)"},
-                "aigc_label": {"type": "boolean", "description": "Bật nhãn 'Nội dung do AI tạo' (AIGC)"},
-                "audience_18_plus": {"type": "boolean", "description": "Bật Kiểm soát khán giả (chỉ 18+)"},
-                "anti_bot_mode": {"type": "boolean", "description": "Bật mô phỏng hành vi người dùng thật (Warm-up, rê chuột Bezier, gõ phím tự nhiên)"},
-                "move_uploaded": {"type": "boolean", "description": "Tự chuyển video đã xử lý sang thư mục uploaded_videos để tránh đăng trùng"},
+                "profile_id": {"type": "string"},
+                "video_paths": {"type": "array", "items": {"type": "string"}},
+                "video_folder": {"type": "string"},
+                "v_limit": {"type": "integer", "description": "0 = xử lý toàn bộ thư mục"},
+                "caption_text": {"type": "string"},
+                "auto_generate_caption": {"type": "boolean", "description": "True = Tự viết caption + hashtag biến thiên theo tên sản phẩm thực tế"},
+                "group_by_product": {"type": "boolean", "description": "True = Gom các video cùng 1 sản phẩm thành cụm liên tiếp"},
+                "skip_missing_product": {"type": "boolean", "description": "True = Bỏ qua video nếu sản phẩm đã bị xoá hoặc hết hàng"},
+                "delete_after_upload": {"type": "boolean", "description": "True = Xoá file video ngay sau khi đăng/hẹn lịch thành công"},
+                "post_mode": {"type": "string", "enum": ["post_now", "schedule", "draft"]},
+                "schedule_mode": {"type": "string", "enum": ["auto", "custom", "human_smart"], "description": "human_smart = Chia giờ sinh hoạt con người ngẫu nhiên, tối đa max_posts_per_day video/ngày"},
+                "schedule_start_time": {"type": "string"},
+                "schedule_gap_minutes": {"type": "integer", "description": "Khoảng cách phút cơ sở giữa các video cùng cụm sản phẩm (mặc định 60 phút)"},
+                "max_posts_per_day": {"type": "integer", "description": "Giới hạn số video tối đa trên 1 ngày (mặc định 10)"},
+                "visibility": {"type": "string", "enum": ["Mọi người", "Bạn bè", "Chỉ mình tôi"]},
+                "high_quality": {"type": "boolean"},
+                "allow_comment": {"type": "boolean"},
+                "allow_reuse": {"type": "boolean"},
+                "content_disclosure": {"type": "boolean"},
+                "aigc_label": {"type": "boolean"},
+                "audience_18_plus": {"type": "boolean"},
+                "anti_bot_mode": {"type": "boolean"},
+                "move_uploaded": {"type": "boolean"},
             },
         },
     },
     {
         "name": "get_upload_status",
-        "description": "Xem trạng thái tiến trình đăng video hiện tại (idle/running/completed/error), tiến độ video thứ mấy và nhật ký hoạt động mới nhất.",
+        "description": "Xem tiến độ chiến dịch đang chạy, kết quả tổng kết (last_summary) và 40 dòng nhật ký mới nhất.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -452,12 +485,12 @@ MCP_TOOLS_CATALOG: List[Dict[str, Any]] = [
     },
     {
         "name": "set_profile_proxy",
-        "description": "Gắn hoặc thay đổi Proxy cho một Profile TikTok trên GPM Login (định dạng ip:port:user:pass, http://..., hoặc socks5://...; truyền chuỗi rỗng để gỡ proxy).",
+        "description": "Gắn hoặc thay đổi Proxy cho một Profile TikTok trên GPM Login.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "profile_id": {"type": "string", "description": "ID của Profile GPM Login"},
-                "raw_proxy": {"type": "string", "description": "Chuỗi proxy cần gắn"},
+                "profile_id": {"type": "string"},
+                "raw_proxy": {"type": "string"},
             },
             "required": ["profile_id", "raw_proxy"],
         },
@@ -480,11 +513,13 @@ async def _dispatch_mcp_tool(name: str, args: Dict[str, Any]) -> Any:
         folder_str = (args.get("video_folder") or s.get("video_folder") or "").strip()
         req = ScanVideosModel(
             video_folder=folder_str,
-            v_limit=int(args.get("v_limit", s.get("v_limit", 5))),
-            post_mode=args.get("post_mode", s.get("post_mode", "post_now")),
-            schedule_mode="auto",
+            v_limit=int(args.get("v_limit", s.get("v_limit", 0))),
+            post_mode=args.get("post_mode", s.get("post_mode", "schedule")),
+            schedule_mode=args.get("schedule_mode", s.get("schedule_mode", "human_smart")),
             schedule_start_time=args.get("schedule_start_time", "AUTO"),
-            schedule_gap_minutes=int(args.get("schedule_gap_minutes", s.get("schedule_gap_minutes", 120))),
+            schedule_gap_minutes=int(args.get("schedule_gap_minutes", s.get("schedule_gap_minutes", 60))),
+            max_posts_per_day=int(args.get("max_posts_per_day", s.get("max_posts_per_day", 10))),
+            group_by_product=bool(args.get("group_by_product", True)),
         )
         return await scan_videos(req)
 
@@ -502,8 +537,13 @@ async def _dispatch_mcp_tool(name: str, args: Dict[str, Any]) -> Any:
         for k, v in args.items():
             if v is not None:
                 merged[k] = v
-        if "schedule_start_time" in args and args["schedule_start_time"]:
-            merged["schedule_mode"] = "auto"
+
+        # Đồng bộ cấu hình mới lên Dashboard UI
+        for k, v in merged.items():
+            if k in STATE["settings"]:
+                STATE["settings"][k] = v
+        STATE["settings"]["default_profile_id"] = pid
+        save_settings(STATE["settings"])
 
         cfg = _build_job_settings_from_dict(merged)
         if STATE["job"]["status"] == "running" or job_task is not None:
@@ -511,15 +551,25 @@ async def _dispatch_mcp_tool(name: str, args: Dict[str, Any]) -> Any:
             append_log("info", f"🤖 [MCP AI] Đã xếp vào hàng đợi #{len(STATE['external_queue'])} cho Profile {pid[:8]}")
             return {"started": False, "queued": True, "queue_position": len(STATE["external_queue"])}
         else:
-            append_log("info", f"🤖 [MCP AI] AI vừa kích hoạt phiên đăng video trên Profile {pid[:8]} (Chế độ: {cfg.post_mode})")
+            append_log(
+                "info",
+                f"🤖 [MCP AI] Khởi chạy chiến dịch Upload ({cfg.post_mode}/{cfg.schedule_mode}, auto_caption={cfg.auto_generate_caption}, delete_after={cfg.delete_after_upload})",
+            )
             job_task = asyncio.create_task(_execute_job(cfg))
-            return {"started": True, "queued": False, "profile_id": pid, "post_mode": cfg.post_mode, "message": "Đã bắt đầu chạy ngầm! Gọi get_upload_status để theo dõi tiến độ."}
+            return {
+                "started": True,
+                "queued": False,
+                "profile_id": pid,
+                "post_mode": cfg.post_mode,
+                "schedule_mode": cfg.schedule_mode,
+                "message": "Đã bắt đầu chạy ngầm! Gọi get_upload_status để theo dõi tiến độ.",
+            }
 
     if name == "get_upload_status":
         return {
             "job": STATE["job"],
             "queue_size": len(STATE["external_queue"]),
-            "recent_logs": STATE["logs"][-30:],
+            "recent_logs": STATE["logs"][-40:],
         }
 
     if name == "stop_upload_job":
@@ -548,11 +598,11 @@ async def _handle_single_jsonrpc(msg: Dict[str, Any]) -> Optional[Dict[str, Any]
             "result": {
                 "protocolVersion": "2025-03-26",
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "tiktok-uploader", "version": "2.0.0"},
+                "serverInfo": {"name": "tiktok-uploader", "version": "2.2.0"},
                 "instructions": (
-                    "MCP điều khiển GPM TikTok Shop Auto Uploader Pro. "
-                    "Dùng list_tiktok_profiles để xem kênh, scan_video_folder để xem danh sách video + ID sản phẩm, "
-                    "start_tiktok_upload để tự động thêm sản phẩm Trang trưng bày & đăng/hẹn giờ/lưu nháp hàng loạt mà không tốn token thao tác từng bước."
+                    "MCP điều khiển GPM TikTok Shop Auto Uploader Pro v2.2. "
+                    "Hỗ trợ gom nhóm 3 video/sản phẩm, tự viết Caption + Hashtag theo tên sản phẩm, "
+                    "hẹn lịch theo giờ sinh hoạt con người (tối đa 10 video/ngày), bỏ qua sản phẩm lỗi và tự xoá file đã đăng."
                 ),
             },
         }
@@ -630,7 +680,7 @@ async def mcp_delete_endpoint() -> Response:
 
 
 # ==============================================================================
-# REST API ENDPOINTS FOR DASHBOARD UI & EXTERNAL VIDEO MAKER TOOL
+# REST API ENDPOINTS
 # ==============================================================================
 @app.get("/api/config")
 async def get_config() -> Dict[str, Any]:
@@ -768,10 +818,12 @@ async def scan_videos(body: ScanVideosModel) -> Dict[str, Any]:
         return {"ok": False, "error": f"Thư mục không tồn tại: {body.video_folder}", "total_in_folder": 0, "videos": []}
 
     all_files = sorted(
-        p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm")
+        str(p) for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm")
     )
     total_in_folder = len(all_files)
-    selected = all_files[: body.v_limit] if (body.v_limit and body.v_limit > 0) else all_files
+    selected_paths = all_files[: body.v_limit] if (body.v_limit and body.v_limit > 0) else all_files
+
+    groups = group_videos_by_product(selected_paths) if body.group_by_product else [(extract_product_id(v), [v]) for v in selected_paths]
 
     base_sched = resolve_base_schedule_str(
         body.schedule_mode,
@@ -779,29 +831,44 @@ async def scan_videos(body: ScanVideosModel) -> Dict[str, Any]:
         body.schedule_time,
         body.schedule_start_time,
     )
+    human_sched = HumanRoutineScheduler(
+        max_per_day=body.max_posts_per_day,
+        intra_group_base_min=body.schedule_gap_minutes or 60,
+        seed=42,
+    )
 
     items = []
-    for i, p in enumerate(selected[:100]):
-        pid = extract_product_id(str(p))
-        sched_preview = ""
-        if body.post_mode == "schedule":
-            dt = compute_schedule_slot(base_sched, i, body.schedule_gap_minutes)
-            sched_preview = dt.strftime("%d/%m/%Y %H:%M")
-        items.append(
-            {
-                "index": i + 1,
-                "name": p.name,
-                "path": str(p),
-                "size_mb": round(p.stat().st_size / (1024 * 1024), 2),
-                "product_id": pid,
-                "pdp_url": f"https://shop.tiktok.com/vn/pdp/{pid}" if pid else "",
-                "schedule_preview": sched_preview,
-            }
-        )
+    idx = 0
+    for raw_pid, g_vids in groups:
+        pid = "" if raw_pid.startswith("__NO_PRODUCT_") else raw_pid
+        for v_i, vp in enumerate(g_vids):
+            idx += 1
+            if idx > 100:
+                break
+            p_obj = Path(vp)
+            sched_preview = ""
+            if body.post_mode == "schedule":
+                if body.schedule_mode == "human_smart":
+                    dt = human_sched.next_slot(prod_id=pid, remaining_in_this_group=(len(g_vids) - v_i))
+                else:
+                    dt = compute_schedule_slot(base_sched, idx - 1, body.schedule_gap_minutes)
+                sched_preview = dt.strftime("%d/%m/%Y %H:%M")
+            items.append(
+                {
+                    "index": idx,
+                    "name": p_obj.name,
+                    "path": vp,
+                    "size_mb": round(p_obj.stat().st_size / (1024 * 1024), 2),
+                    "product_id": pid,
+                    "pdp_url": f"https://shop.tiktok.com/vn/pdp/{pid}" if pid else "",
+                    "schedule_preview": sched_preview,
+                }
+            )
     return {
         "ok": True,
         "total_in_folder": total_in_folder,
-        "selected_count": len(selected),
+        "selected_count": len(selected_paths),
+        "product_groups_count": len(groups),
         "videos": items,
     }
 
@@ -876,7 +943,7 @@ async def get_job_state() -> Dict[str, Any]:
     return {
         "ok": True,
         "job": STATE["job"],
-        "logs": STATE["logs"][-120:],
+        "logs": STATE["logs"][-150:],
         "history": STATE["history"],
         "queue_size": len(STATE["external_queue"]),
         "watch_enabled": bool(STATE["settings"].get("watch_enabled", False)),
@@ -909,7 +976,7 @@ async def external_enqueue(body: ExternalEnqueueModel) -> Dict[str, Any]:
     s = dict(STATE["settings"])
     pid = (body.profile_id or s.get("default_profile_id") or "").strip()
     if not pid:
-        raise HTTPException(status_code=400, detail="Thiếu profile_id (hãy truyền profile_id hoặc chọn Profile mặc định trên Dashboard).")
+        raise HTTPException(status_code=400, detail="Thiếu profile_id.")
 
     vpaths = list(body.video_paths)
     if body.video_path:
@@ -935,10 +1002,10 @@ async def external_enqueue(body: ExternalEnqueueModel) -> Dict[str, Any]:
 
     if STATE["job"]["status"] == "running" or job_task is not None:
         STATE["external_queue"].append(cfg)
-        append_log("info", f"📥 [API Ngoài] Đã xếp hàng đợi {len(vpaths)} video cho Profile {pid[:8]} (vị trí #{len(STATE['external_queue'])})")
+        append_log("info", f"📥 [API Ngoài] Đã xếp hàng đợi {len(vpaths)} video cho Profile {pid[:8]}")
         return {"ok": True, "queued": True, "queue_position": len(STATE["external_queue"])}
     else:
-        append_log("info", f"⚡ [API Ngoài] Nhận lệnh upload ngay {len(vpaths)} video từ Tool làm video!")
+        append_log("info", f"⚡ [API Ngoài] Nhận lệnh upload ngay {len(vpaths)} video!")
         job_task = asyncio.create_task(_execute_job(cfg))
         return {"ok": True, "queued": False, "started": True}
 

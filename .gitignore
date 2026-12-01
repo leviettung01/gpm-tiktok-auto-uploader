@@ -11,8 +11,13 @@ cookies/
 # Local video & log directories
 videos/
 uploaded_videos/
+Video UpLoad/
 logs/
 *.log
+*.mp4
+*.mov
+*.mkv
+*.webm
 
 # Python cache & virtual environments
 __pycache__/

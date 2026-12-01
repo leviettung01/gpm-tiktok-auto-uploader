@@ -142,7 +142,13 @@
               </div>
 
               <div class="field" style="margin-bottom:10px;">
-                <label>Mô tả bài đăng &amp; Hashtag</label>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+                  <label style="margin:0;">Mô tả bài đăng &amp; Hashtag</label>
+                  <label class="check-line" style="margin:0;color:#25f4ee;font-weight:700;font-size:12.5px;">
+                    <input type="checkbox" id="autoGenerateCaption" onchange="onAutoCaptionToggle()" />
+                    <span>✨ Tự động viết Caption &amp; Hashtag riêng theo tên từng Sản phẩm (khác nhau cho v1, v2, v3)</span>
+                  </label>
+                </div>
                 <textarea id="captionText" placeholder="Nhập mô tả sản phẩm và các hashtag..."></textarea>
                 <div class="chip-row">
                   <span class="chip" onclick="appendTag('#tiktokshop ')">+ #tiktokshop</span>
@@ -153,10 +159,25 @@
                 </div>
               </div>
 
-              <div class="form-row" style="align-items:end;margin-bottom:0;">
+              <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">
+                <label class="check-line" style="margin:0;">
+                  <input type="checkbox" id="groupByProduct" checked onchange="scanVideos()" />
+                  <span>📦 Gom cụm video cùng 1 sản phẩm (up 3 video liên tiếp nhau)</span>
+                </label>
+                <label class="check-line" style="margin:0;">
+                  <input type="checkbox" id="skipMissingProduct" checked />
+                  <span>⏭️ Bỏ qua sản phẩm đã bị xoá / hết hàng / không tồn tại</span>
+                </label>
+                <label class="check-line" style="margin:0;color:#fca5a5;">
+                  <input type="checkbox" id="deleteAfterUpload" onchange="onDeleteToggle()" />
+                  <span>🗑️ Xoá luôn file video gốc sau khi đăng/hẹn lịch thành công</span>
+                </label>
+              </div>
+
+              <div id="moveUploadedRow" class="form-row" style="align-items:end;margin-bottom:0;">
                 <label class="check-line" style="margin-bottom:8px;">
                   <input type="checkbox" id="moveUploaded" checked />
-                  <span>Dời video đã xử lý sang thư mục riêng (chống trùng)</span>
+                  <span>Dời video đã xử lý sang thư mục riêng (khi không bật xoá file)</span>
                 </label>
                 <div class="field" style="margin-bottom:0;">
                   <label>Thư mục lưu video đã xử lý</label>
@@ -194,6 +215,12 @@
 
                 <!-- Thanh chọn Ngày / Giờ / Múi giờ y hệt ảnh TikTok Studio -->
                 <div id="scheduleConfigBox" class="tt-schedule-inline" style="display:none;">
+                  <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">
+                    <label class="check-line" style="margin:0;font-size:13px;color:#34d399;font-weight:700;">
+                      <input type="checkbox" id="scheduleHumanSmart" checked onchange="onScheduleModeChange()" />
+                      <span>🧠 Chia lịch thông minh theo giờ sinh hoạt con người (07:35–22:25, ngẫu nhiên chống Bot, cụm 3 video cách ~1h)</span>
+                    </label>
+                  </div>
                   <div class="tt-schedule-pickers">
                     <div class="field" style="margin-bottom:0;">
                       <label>📅 Ngày bắt đầu</label>
@@ -204,21 +231,20 @@
                       <input type="time" id="scheduleTime" step="300" value="20:55" onchange="onSchedulePickerChange()" />
                     </div>
                     <div class="field" style="margin-bottom:0;">
-                      <label>🌍 Múi giờ</label>
-                      <select id="scheduleTz" disabled>
-                        <option value="GMT+7">(GMT+7) Giờ địa phương</option>
-                      </select>
+                      <label>⏱️ Giãn cách cùng SP (phút)</label>
+                      <input type="number" id="scheduleGapMinutes" min="5" step="5" value="60" onchange="scanVideos()" />
                     </div>
                     <div class="field" style="margin-bottom:0;">
-                      <label>⏱️ Giãn cách video sau (phút)</label>
-                      <input type="number" id="scheduleGapMinutes" min="5" step="5" value="120" onchange="scanVideos()" />
+                      <label>📊 Tối đa video / 1 ngày</label>
+                      <input type="number" id="maxPostsPerDay" min="1" max="30" value="10" onchange="scanVideos()" />
                     </div>
                   </div>
                   <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <label class="check-line" style="margin:0;font-size:12.5px;color:#cbd5e1;">
-                      <input type="checkbox" id="scheduleAutoCheck" onchange="onScheduleAutoToggle()" />
-                      <span>Tự động lấy <b>Hiện tại + 30 phút</b> cho video đầu tiên (không cần chỉnh ngày giờ thủ công)</span>
+                      <input type="checkbox" id="scheduleAutoCheck" onchange="onScheduleModeChange()" />
+                      <span>Tự động lấy Hiện tại + 30 phút (khi tắt chế độ Giờ sinh hoạt thông minh)</span>
                     </label>
+                    <span style="font-size:12px;color:#94a3b8;">🌍 Múi giờ: (GMT+7) Giờ địa phương</span>
                   </div>
                 </div>
               </div>
