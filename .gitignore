@@ -1,0 +1,29 @@
+# Local runtime settings & credentials (NEVER commit tokens or proxies)
+settings.json
+.env
+*.env
+
+# Account cookies & session data
+*cookie*.json
+*cookies*.json
+cookies/
+
+# Local video & log directories
+videos/
+uploaded_videos/
+logs/
+*.log
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

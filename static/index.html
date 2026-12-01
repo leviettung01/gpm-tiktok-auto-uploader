@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPM TikTok Shop Auto Uploader Pro v2.0</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">TT</div>
+      <div>
+        <div class="brand-title">GPM TikTok Shop Auto Uploader Pro</div>
+        <div class="brand-sub">Trang trưng bày • Lên lịch chuẩn TikTok Studio • Nhãn AIGC • MCP AI Server tích hợp</div>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <div class="pill ok" title="MCP Server cho AI đã bật sẵn tại http://127.0.0.1:8765/mcp">
+        <span class="dot"></span>
+        <span>MCP AI: :8765/mcp</span>
+      </div>
+      <div id="watchBadge" class="pill">
+        <span class="dot"></span>
+        <span id="watchBadgeText">Watch Folder: TẮT</span>
+      </div>
+      <div id="gpmBadge" class="pill">
+        <span class="dot"></span>
+        <span id="gpmBadgeText">Đang kiểm tra GPM Login...</span>
+      </div>
+      <button class="btn btn-sm" onclick="checkGpmConnection(true)">🔄 Kiểm tra</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <button class="nav-btn active" data-tab="tab-studio" onclick="switchTab('tab-studio', this)">
+        🚀 Trung tâm Upload
+      </button>
+      <button class="nav-btn" data-tab="tab-profiles" onclick="switchTab('tab-profiles', this)">
+        👤 Quản lý Profile &amp; Proxy
+      </button>
+      <button class="nav-btn" data-tab="tab-antibot" onclick="switchTab('tab-antibot', this)">
+        🛡️ Setting Time &amp; Anti-Bot
+      </button>
+      <button class="nav-btn" data-tab="tab-api" onclick="switchTab('tab-api', this)">
+        🤖 Kết nối MCP AI &amp; Webhook
+      </button>
+
+      <div class="sidebar-footer">
+        <div style="font-weight:700;color:#e2e8f0;margin-bottom:4px;">MCP cho AI đã tích hợp sẵn!</div>
+        Endpoint: <code>http://127.0.0.1:8765/mcp</code><br/>
+        AI (Antigravity / Claude / Cursor) có thể ra lệnh tự đăng &amp; hẹn giờ trực tiếp qua tool này.
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+      <!-- ==================== TAB 1: UPLOAD STUDIO ==================== -->
+      <section id="tab-studio" class="tab-pane active">
+        <div class="studio-grid">
+          <!-- Left Column -->
+          <div>
+            <!-- 1. Account & Cookie -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">1. Tài khoản GPM Login &amp; Cookie</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" onclick="loadProfiles()">↻ Làm mới</button>
+                  <button class="btn btn-sm btn-cyan" onclick="quickStartSelectedProfile()">🌐 Mở Trình duyệt</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Profile TikTok (GPM Login)</label>
+                  <select id="profileSelect" onchange="onProfileSelectChange()"></select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>File Cookie (.json)</label>
+                  <div class="input-group">
+                    <input type="text" id="cookieFile" placeholder="Đường dẫn file cookies_tiktok.json" />
+                    <button class="btn btn-sm" onclick="pickFileInto('cookieFile')">📂</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                  <label class="check-line" style="margin:0;">
+                    <input type="checkbox" id="useCookieLogin" />
+                    <span>Tự nạp Cookie để login đầu phiên</span>
+                  </label>
+                  <label class="check-line" style="margin:0;">
+                    <input type="checkbox" id="autoBackupCookie" checked />
+                    <span>Tự động sao lưu Cookie mới nhất</span>
+                  </label>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" onclick="quickExportCookie()">🍪 Xuất Cookie</button>
+                  <button class="btn btn-sm" onclick="quickImportCookie()">📥 Nạp Cookie</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Video Source &Caption -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">2. Nguồn Video, Mô tả &amp; Tự tách ID Sản phẩm</div>
+                <span id="scanSummaryBadge" class="badge badge-cyan">Chưa quét</span>
+              </div>
+              <div class="form-row" style="grid-template-columns: 1fr 145px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Thư mục chứa Video (tên file dạng <code>IDSanPham_ten.mp4</code>)</label>
+                  <div class="input-group">
+                    <input type="text" id="videoFolder" onchange="scanVideos()" />
+                    <button class="btn btn-sm" onclick="pickFolderInto('videoFolder', true)">📁 Chọn</button>
+                    <button class="btn btn-sm btn-cyan" onclick="scanVideos()">🔍 Quét</button>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Số video / lần chạy</label>
+                  <input type="number" id="vLimit" min="0" value="5" onchange="scanVideos()" />
+                </div>
+              </div>
+
+              <div class="table-wrap" style="margin-top:12px;margin-bottom:12px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Tên file Video</th>
+                      <th>MB</th>
+                      <th>ID Sản phẩm tách được</th>
+                      <th>Thời điểm đăng dự kiến</th>
+                    </tr>
+                  </thead>
+                  <tbody id="videoPreviewBody">
+                    <tr><td colspan="5" style="text-align:center;color:#64748b;padding:18px;">Đang tải danh sách video...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label>Mô tả bài đăng &amp; Hashtag</label>
+                <textarea id="captionText" placeholder="Nhập mô tả sản phẩm và các hashtag..."></textarea>
+                <div class="chip-row">
+                  <span class="chip" onclick="appendTag('#tiktokshop ')">+ #tiktokshop</span>
+                  <span class="chip" onclick="appendTag('#review ')">+ #review</span>
+                  <span class="chip" onclick="appendTag('#xuhuong ')">+ #xuhuong</span>
+                  <span class="chip" onclick="appendTag('#giadungtienich ')">+ #giadungtienich</span>
+                  <span class="chip" onclick="appendTag('#dealhoi ')">+ #dealhoi</span>
+                </div>
+              </div>
+
+              <div class="form-row" style="align-items:end;margin-bottom:0;">
+                <label class="check-line" style="margin-bottom:8px;">
+                  <input type="checkbox" id="moveUploaded" checked />
+                  <span>Dời video đã xử lý sang thư mục riêng (chống trùng)</span>
+                </label>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Thư mục lưu video đã xử lý</label>
+                  <div class="input-group">
+                    <input type="text" id="uploadedFolder" />
+                    <button class="btn btn-sm" onclick="pickFolderInto('uploadedFolder', false)">📁</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. CÀI ĐẶT BÀI ĐĂNG (MIRRORING TIKTOK STUDIO SCREENSHOT) -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title">3. Cài đặt bài đăng (Chuẩn TikTok Studio)</div>
+              </div>
+
+              <!-- Thời điểm đăng -->
+              <div>
+                <div class="tt-section-label">Thời điểm đăng</div>
+                <div class="tt-radio-bar">
+                  <label class="tt-radio-item">
+                    <input type="radio" name="postModeRadio" value="post_now" checked onchange="selectPostMode('post_now')" />
+                    <span>Bây giờ</span>
+                  </label>
+                  <label class="tt-radio-item">
+                    <input type="radio" name="postModeRadio" value="schedule" onchange="selectPostMode('schedule')" />
+                    <span>Lên lịch</span>
+                  </label>
+                  <label class="tt-radio-item">
+                    <input type="radio" name="postModeRadio" value="draft" onchange="selectPostMode('draft')" />
+                    <span>Lưu bản nháp</span>
+                  </label>
+                </div>
+
+                <!-- Thanh chọn Ngày / Giờ / Múi giờ y hệt ảnh TikTok Studio -->
+                <div id="scheduleConfigBox" class="tt-schedule-inline" style="display:none;">
+                  <div class="tt-schedule-pickers">
+                    <div class="field" style="margin-bottom:0;">
+                      <label>📅 Ngày bắt đầu</label>
+                      <input type="date" id="scheduleDate" onchange="onSchedulePickerChange()" />
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label>🕒 Giờ (bội số 5p)</label>
+                      <input type="time" id="scheduleTime" step="300" value="20:55" onchange="onSchedulePickerChange()" />
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label>🌍 Múi giờ</label>
+                      <select id="scheduleTz" disabled>
+                        <option value="GMT+7">(GMT+7) Giờ địa phương</option>
+                      </select>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label>⏱️ Giãn cách video sau (phút)</label>
+                      <input type="number" id="scheduleGapMinutes" min="5" step="5" value="120" onchange="scanVideos()" />
+                    </div>
+                  </div>
+                  <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <label class="check-line" style="margin:0;font-size:12.5px;color:#cbd5e1;">
+                      <input type="checkbox" id="scheduleAutoCheck" onchange="onScheduleAutoToggle()" />
+                      <span>Tự động lấy <b>Hiện tại + 30 phút</b> cho video đầu tiên (không cần chỉnh ngày giờ thủ công)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Người có thể nhìn thấy bài đăng này -->
+              <div class="tt-settings-group">
+                <div class="tt-section-label">Người có thể nhìn thấy bài đăng này</div>
+                <div style="max-width:290px;">
+                  <select id="visibilitySelect">
+                    <option value="Mọi người">Mọi người</option>
+                    <option value="Bạn bè">Bạn bè</option>
+                    <option value="Chỉ mình tôi">Chỉ mình tôi</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Nội dung tải lên chất lượng cao -->
+              <div class="tt-settings-group">
+                <div class="tt-toggle-row" style="padding:2px 0;">
+                  <div class="tt-toggle-info">
+                    <div class="tt-toggle-title">
+                      <span>Nội dung tải lên chất lượng cao</span>
+                      <label class="switch">
+                        <input type="checkbox" id="highQuality" checked />
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+                    <div class="tt-toggle-desc">Độ phân giải HD được chọn theo mặc định khi bạn đăng từ Web Studio</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cho phép người dùng -->
+              <div class="tt-settings-group">
+                <div class="tt-section-label">Cho phép người dùng:</div>
+                <div style="display:flex;gap:24px;flex-wrap:wrap;">
+                  <label class="check-line" style="margin:0;">
+                    <input type="checkbox" id="allowComment" checked />
+                    <span>Bình luận</span>
+                  </label>
+                  <label class="check-line" style="margin:0;">
+                    <input type="checkbox" id="allowReuse" checked />
+                    <span>Sử dụng lại nội dung (Duet, Stitch, Nhãn dán)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Khối mở rộng (Khai báo nội dung / Nội dung do AI tạo / Kiểm soát khán giả) -->
+              <div id="advancedPostSettings" style="display:block;">
+                <!-- Khai báo nội dung bài đăng -->
+                <div class="tt-settings-group">
+                  <div class="tt-toggle-row" style="padding:2px 0;">
+                    <div class="tt-toggle-info">
+                      <div class="tt-toggle-title">
+                        <span>Khai báo nội dung bài đăng</span>
+                        <label class="switch">
+                          <input type="checkbox" id="contentDisclosure" onchange="toggleDisclosureSub()" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="tt-toggle-desc">Cho người khác biết bài đăng này quảng bá thương hiệu, sản phẩm hay dịch vụ.</div>
+                      <div id="disclosureSubBox" style="display:none;margin-top:8px;padding:8px 12px;background:#0d1322;border-radius:8px;border:1px solid #243049;">
+                        <label class="check-line" style="margin-right:18px;margin-bottom:0;">
+                          <input type="checkbox" id="disclosureYourBrand" checked />
+                          <span>Thương hiệu của bạn</span>
+                        </label>
+                        <label class="check-line" style="margin-bottom:0;">
+                          <input type="checkbox" id="disclosureBranded" />
+                          <span>Nội dung được tài trợ</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Nội dung do AI tạo -->
+                <div class="tt-settings-group">
+                  <div class="tt-toggle-row" style="padding:2px 0;">
+                    <div class="tt-toggle-info">
+                      <div class="tt-toggle-title">
+                        <span>Nội dung do AI tạo</span>
+                        <label class="switch">
+                          <input type="checkbox" id="aigcLabel" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="tt-toggle-desc">Add this label for aigc (Khuyên bật nếu video tạo từ Veo / Sora / AI để tránh vi phạm chính sách).</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Kiểm soát khán giả -->
+                <div class="tt-settings-group">
+                  <div class="tt-toggle-row" style="padding:2px 0;">
+                    <div class="tt-toggle-info">
+                      <div class="tt-toggle-title">
+                        <span>Kiểm soát khán giả</span>
+                        <label class="switch">
+                          <input type="checkbox" id="audience18Plus" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="tt-toggle-desc">Chỉ hiển thị video của bạn cho những người từ 18 tuổi trở lên.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button id="btnToggleAdv" class="tt-expand-btn" onclick="toggleAdvancedSettings()">Ẩn bớt ⌃</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Execution & Live Terminal -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎯 Điều khiển Chạy &amp; Tiến trình</div>
+                <span id="jobStatusBadge" class="badge badge-gray">Sẵn sàng</span>
+              </div>
+
+              <div class="progress-box">
+                <div class="progress-meta">
+                  <span id="progressText">Đang chờ lệnh...</span>
+                  <span id="progressCount">0 / 0</span>
+                </div>
+                <div class="progress-track">
+                  <div id="progressFill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <label class="check-line">
+                <input type="checkbox" id="closeBrowserAfter" />
+                <span>Tự động đóng trình duyệt GPM sau khi chạy xong toàn bộ đợt</span>
+              </label>
+
+              <div class="action-bar">
+                <button id="btnStartJob" class="btn btn-primary btn-lg" onclick="startUploadJob()">
+                  ▶ BẮT ĐẦU CHẠY AUTO
+                </button>
+                <button id="btnStopJob" class="btn btn-danger btn-lg" style="flex:0.45;" onclick="stopUploadJob()" disabled>
+                  ⏹ DỪNG
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📟 Nhật ký Hoạt động Trực tiếp (Live Logs)</div>
+                <button class="btn btn-sm" onclick="clearLogs()">🧹 Xóa log</button>
+              </div>
+              <div id="logConsole" class="log-console"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📊 Lịch sử các đợt chạy gần đây</div>
+              </div>
+              <div class="table-wrap" style="max-height:165px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Thời gian</th>
+                      <th>Chế độ</th>
+                      <th>Kết quả</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyBody">
+                    <tr><td colspan="3" style="text-align:center;color:#64748b;">Chưa có lịch sử phiên chạy</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PROFILES & PROXY ==================== -->
+      <section id="tab-profiles" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔗 Cấu hình Kết nối GPM Login MCP Server</div>
+            <button class="btn btn-primary btn-sm" onclick="saveGlobalConfig()">💾 Lưu &amp; Kết nối lại</button>
+          </div>
+          <div class="form-row">
+            <div class="field" style="margin-bottom:0;">
+              <label>GPM Login MCP Endpoint URL</label>
+              <input type="text" id="mcpUrl" placeholder="http://127.0.0.1:9495/mcp" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Bearer Token (Lấy trong GPM Login &gt; MCP Server)</label>
+              <input type="password" id="bearerToken" placeholder="Nhập Bearer Token..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">➕ Tạo nhanh Profile TikTok mới kèm Proxy riêng</div>
+          </div>
+          <div class="form-row-3" style="align-items:end;margin-bottom:0;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Tên Profile mới</label>
+              <input type="text" id="newProfName" placeholder="Ví dụ: TikTok Shop 02" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Proxy (<code>ip:port:user:pass</code> hoặc <code>socks5://...</code>)</label>
+              <input type="text" id="newProfProxy" placeholder="Để trống nếu dùng mạng gốc" />
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="newProfNote" placeholder="Ghi chú kênh..." />
+              <button class="btn btn-cyan" onclick="createNewProfile()">➕ Tạo Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👤 Danh sách Profile &amp; Gắn Proxy trực tiếp</div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="profileSearch" placeholder="Tìm tên profile..." style="width:220px;" oninput="loadProfiles()" />
+              <button class="btn btn-sm" onclick="loadProfiles()">↻ Tải lại</button>
+            </div>
+          </div>
+          <div class="table-wrap tall">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tên Profile</th>
+                  <th>Trạng thái</th>
+                  <th>Cấu hình Proxy (<code>http://</code> / <code>socks5://</code> / <code>ip:port:user:pass</code>)</th>
+                  <th>Điều khiển Trình duyệt &amp; Cookie</th>
+                </tr>
+              </thead>
+              <tbody id="profilesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SETTING TIME & ANTI-BOT ==================== -->
+      <section id="tab-antibot" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛡️ Chế độ Chống Nhận Diện Bot (Human Behavior Engine)</div>
+            <button class="btn btn-primary btn-sm" onclick="saveGlobalConfig()">💾 Lưu thông số</button>
+          </div>
+          <label class="check-line" style="font-size:15px;font-weight:700;color:#34d399;margin-bottom:14px;">
+            <input type="checkbox" id="antiBotMode" checked />
+            <span>Bật mô phỏng hành vi người dùng thật 100% (Khuyên dùng cho mọi kênh TikTok Shop)</span>
+          </label>
+          <div class="card-desc" style="line-height:1.7;">
+            • <b>Quỹ đạo chuột cong Bezier:</b> Rê chuột theo đường cong ngẫu nhiên 8–16 bước kèm lệch tâm tự nhiên trước mỗi cú click.<br/>
+            • <b>Làm ấm tài khoản đầu phiên (Warm-up):</b> Lướt trang chủ TikTok và cuộn con lăn chuột ngẫu nhiên trước khi vào Studio.<br/>
+            • <b>Nhịp gõ phím biến thiên (Keystroke Jitter):</b> Gõ từng ký tự có độ trễ dao động tự nhiên ±35% và ngừng nhịp ngắn ở dấu cách/hashtag.<br/>
+            • <b>Nghỉ ngẫu nhiên giữa các bước &amp; giữa 2 video:</b> Tránh tuyệt đối hành vi máy móc cố định mili-giây.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⏱️ Bảng Thiết lập Thời gian Chi tiết (Setting Time)</div>
+            <button class="btn btn-sm" onclick="resetSafeTiming()">↺ Khôi phục chuẩn an toàn</button>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Thời gian lướt dạo Warm-up TỐI THIỂU đầu phiên (ms)</label>
+              <input type="number" id="warmupMinMs" value="5000" step="500" />
+            </div>
+            <div class="field">
+              <label>Thời gian lướt dạo Warm-up TỐI ĐA đầu phiên (ms)</label>
+              <input type="number" id="warmupMaxMs" value="12000" step="500" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Độ trễ TỐI THIỂU giữa các thao tác chuột (ms)</label>
+              <input type="number" id="actionDelayMinMs" value="1200" step="100" />
+            </div>
+            <div class="field">
+              <label>Độ trễ TỐI ĐA giữa các thao tác chuột (ms)</label>
+              <input type="number" id="actionDelayMaxMs" value="2800" step="100" />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="field">
+              <label>Tốc độ gõ bàn phím trung bình (ms / ký tự)</label>
+              <input type="number" id="typingDelayMs" value="35" min="10" max="200" />
+            </div>
+            <div class="field">
+              <label>Nghỉ TỐI THIỂU sau mỗi video đăng xong (ms)</label>
+              <input type="number" id="postDelayMinMs" value="15000" step="1000" />
+            </div>
+            <div class="field">
+              <label>Nghỉ TỐI ĐA sau mỗi video đăng xong (ms)</label>
+              <input type="number" id="postDelayMaxMs" value="35000" step="1000" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="saveGlobalConfig()">💾 Lưu toàn bộ Setting Time</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: MCP AI & WEBHOOK ==================== -->
+      <section id="tab-api" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤖 Kết nối MCP Server cho AI tự đăng (Antigravity / Claude / Cursor)</div>
+            <button class="btn btn-sm btn-cyan" onclick="copySnippet('mcpSnippet')">📋 Copy JSON MCP</button>
+          </div>
+          <div class="card-desc">
+            Chính phần mềm này đã tích hợp sẵn <b>MCP Server chuẩn Streamable HTTP</b> tại <code>http://127.0.0.1:8765/mcp</code> (không cần đóng gói Skill bắt buộc)! Khi kết nối MCP này, bạn chỉ cần nói bằng tiếng Việt với AI (ví dụ: <i>"Lên lịch 3 video tiếp theo từ 20:55 tối nay cách nhau 2 tiếng, bật nhãn nội dung do AI tạo"</i>) — AI chỉ tốn 1 lệnh gọi duy nhất và phần mềm sẽ tự chạy ngầm toàn bộ!
+          </div>
+          <pre id="mcpSnippet" class="code-block">{
+  "mcpServers": {
+    "tiktok-uploader": {
+      "url": "http://127.0.0.1:8765/mcp"
+    }
+  }
+}</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👁️ Tự động Canh Thư mục Xuất Video (Watch Folder)</div>
+          </div>
+          <div class="form-row" style="align-items:end;margin-bottom:0;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Chu kỳ kiểm tra thư mục video mới (giây)</label>
+              <input type="number" id="watchIntervalSec" value="60" min="15" />
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-cyan" onclick="setWatchFolder(true)">▶ Bật Tự động Canh Thư mục</button>
+              <button class="btn btn-danger" onclick="setWatchFolder(false)">⏹ Tắt Canh Thư mục</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔗 Gọi thẳng Webhook HTTP từ Tool Auto Làm Video của bạn</div>
+            <button class="btn btn-sm btn-cyan" onclick="copySnippet('pySnippet')">📋 Copy code Python</button>
+          </div>
+          <pre id="pySnippet" class="code-block">import requests
+
+requests.post("http://127.0.0.1:8765/api/external/enqueue", json={
+    "profile_id": "b18f7466-f2dc-4c7f-adaf-7fa7a9635b19",
+    "video_path": r"F:\Video OutPut SkillAutoVeo\final_videos\1732913216234489255_nv1_v1.mp4",
+    "caption_text": "Bộ dao cạo râu 5 lưỡi thép Nhật U40 cạo siêu êm! #daocaorau #tiktokshop ",
+    "post_mode": "schedule",
+    "schedule_date": "2026-12-02",
+    "schedule_time": "20:55",
+    "visibility": "Mọi người",
+    "high_quality": True,
+    "aigc_label": True
+})</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

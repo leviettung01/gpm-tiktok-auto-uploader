@@ -1,0 +1,1462 @@
+{
+  "$type": "GPMAutomateEditor.Models.Editor, GPMAutomateEditor.Models",
+  "before_init": {
+    "$type": "GPMAutomateEditor.Models.NormalBlockNode, GPMAutomateEditor.Models",
+    "nodes": [
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "videoFolder",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "b0a35c2f-1037-4eea-9b8f-20de266da31c",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"F:\\\\Video OutPut SkillAutoVeo\\\\final_videos\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"True\"}]",
+        "comment": "Thư mục chứa video cần đăng (tên file dạng IDSanPham_ten.mp4 -> ví dụ: F:\\Video OutPut SkillAutoVeo\\final_videos)"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "vLimit",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "2ef258dc-601f-4b3d-a0d1-9611dc650808",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"5\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"True\"}]",
+        "comment": "Số video tối đa đăng mỗi lần chạy (điền 5 -> đăng 5 video đầu, điền 0 -> đăng toàn bộ thư mục)"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "captionText",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "58665a55-1d56-4beb-b75b-3373cdc39ca8",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"Sản phẩm tiện ích chất lượng cao, giá siêu hời! #review #tiktokshop #xuhuong \"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+        "comment": "Mô tả & Hashtag đăng kèm video (nhớ để 1 dấu cách ở cuối cùng -> ví dụ: Review chi tiết #tiktokshop )"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "cookieFile",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "320d4e6c-d6cb-44f1-b56a-2b85b3e7e0b7",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"f:\\\\GPMLoginGlobal\\\\TiktokUntitled\\\\cookies_tiktok.json\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"File\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+        "comment": "Đường dẫn file Cookie TikTok (dùng để nạp login hoặc tự lưu mới)"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "useCookieLogin",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "45afe6a4-c772-461c-840d-ef2ff87c359b",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"False\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"CheckBox\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+        "comment": "Tự động nạp Cookie để login? (Tick = Nạp cookie từ file, Bỏ tick = Dùng phiên đã login sẵn & lưu lại cookie)"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "moveUploaded",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "64dc229d-e79d-4709-97e7-0ad84167e157",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"True\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"CheckBox\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+        "comment": "Tự động chuyển video đã đăng sang thư mục đã đăng để không đăng trùng lần sau?"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "uploadedFolder",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "dfd31fb3-2695-4a6a-837b-f85b600a8858",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"F:\\\\Video OutPut SkillAutoVeo\\\\uploaded_videos\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+        "comment": "Thư mục chứa các video đã đăng thành công (tự tạo nếu chưa có)"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "postDelayMin",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "60fea0b0-cbd3-4692-a3b9-e6a11eaf4e99",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"15000\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"True\"}]",
+        "comment": "Thời gian nghỉ TỐI THIỂU sau mỗi lần đăng video xong (ms -> 15000 = 15 giây)"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+        "type": 1,
+        "element_xpath": null,
+        "output_variable_name": "postDelayMax",
+        "delay": "0,0",
+        "continue_on_error": false,
+        "id": "7e779476-ddba-4a22-b0d6-89a911eec59c",
+        "display_text": null,
+        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"30000\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"True\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"True\"}]",
+        "comment": "Thời gian nghỉ TỐI ĐA sau mỗi lần đăng video xong (ms -> 30000 = 30 giây)"
+      }
+    ],
+    "expanded": true,
+    "continue_on_error": false,
+    "id": "5c4a00da-dacd-43fe-a96f-a6e05bc9a3d2",
+    "display_text": null,
+    "raw_input": null,
+    "comment": "Before browser opened"
+  },
+  "main_logic": {
+    "$type": "GPMAutomateEditor.Models.NormalBlockNode, GPMAutomateEditor.Models",
+    "nodes": [
+      {
+        "$type": "GPMAutomateEditor.Models.NormalBlockNode, GPMAutomateEditor.Models",
+        "nodes": [
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 72,
+            "element_xpath": null,
+            "output_variable_name": "videoList",
+            "delay": "0,0",
+            "continue_on_error": false,
+            "id": "49f3ead0-8f7e-497d-a0e2-9922486f0489",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"FOLDER_PATH\",\"Value\":\"$videoFolder\"}]",
+            "comment": "get video files"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 4,
+            "element_xpath": null,
+            "output_variable_name": "totalVideos",
+            "delay": "0,0",
+            "continue_on_error": false,
+            "id": "2cf1febd-55bc-4415-ac3e-4cc0d0625c10",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"INPUT_ARRAY\",\"Value\":\"$videoList\"}]",
+            "comment": "count videos"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+            "condition": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 117,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "6245e690-bf5e-4e43-b959-199f4bae329c",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"MESSAGE\",\"Value\":\"Không tìm thấy video nào trong thư mục $videoFolder\"}]",
+                "comment": "throw empty folder"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "f76c4565-1b55-4918-a166-6e0168a89fbd",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$totalVideos = 0\"}]",
+            "comment": "kiểm tra thư mục rỗng"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 1,
+            "element_xpath": null,
+            "output_variable_name": "runCount",
+            "delay": "0,0",
+            "continue_on_error": false,
+            "id": "b4358573-ac6c-440a-8e39-21b5dce5aa7c",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"$totalVideos\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+            "comment": "set default runCount"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+            "condition": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 1,
+                "element_xpath": null,
+                "output_variable_name": "runCount",
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "8012bba9-94b5-46d7-99ca-2d1b33ba0cb3",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"$vLimit\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                "comment": "limit runCount"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "ac656692-f4ae-4f0f-a51e-fa3a9e21f83a",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$vLimit > 0 && $vLimit < $totalVideos\"}]",
+            "comment": "áp dụng giới hạn số video"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+            "condition": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 24,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "0,0",
+                "continue_on_error": true,
+                "id": "c46ec4de-a3e7-461e-91a6-fe255df2645c",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"FOLDER_PATH\",\"Value\":\"$uploadedFolder\"}]",
+                "comment": "create uploaded folder"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "743e63f8-e5ba-4e36-94b0-b45929af9f0b",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$moveUploaded = \\\"True\\\"\"}]",
+            "comment": "tạo thư mục lưu video đã đăng"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 39,
+            "element_xpath": null,
+            "output_variable_name": null,
+            "delay": "1500,3000",
+            "continue_on_error": false,
+            "id": "fac287ec-fa16-4727-8ac4-da0862f978b2",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"URL\",\"Value\":\"https://www.tiktok.com/\"},{\"Key\":\"TIME_OUT\",\"Value\":\"60\"}]",
+            "comment": "go to tiktok"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+            "condition": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 13,
+                "element_xpath": null,
+                "output_variable_name": "cookieExists",
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "d2a55d38-0d7c-4d9e-9a50-69ad2e3bdac3",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"FILE_PATH\",\"Value\":\"$cookieFile\"}]",
+                "comment": "check cookie file"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 64,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "1000,2000",
+                    "continue_on_error": false,
+                    "id": "7ad2fec2-1c5a-4e52-b1de-67b47d9e7749",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"FILE_PATH\",\"Value\":\"$cookieFile\"}]",
+                    "comment": "import cookies"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 41,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "2500,4000",
+                    "continue_on_error": false,
+                    "id": "26b480d9-46f4-45b5-95f7-0fa6dfd2f986",
+                    "display_text": null,
+                    "raw_input": null,
+                    "comment": "reload after cookie import"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "ee19012f-6935-4186-94f5-709a6dc65540",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$cookieExists = \\\"true\\\"\"}]",
+                "comment": "file cookie tồn tại"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "8763cbfe-05f0-4c42-ae76-df67ef716062",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$useCookieLogin = \\\"True\\\"\"}]",
+            "comment": "nếu bật login bằng cookie"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ElseBlockNode, GPMAutomateEditor.Models",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 65,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "1000,2000",
+                "continue_on_error": true,
+                "id": "1f2c386e-77ce-4b77-a307-eecac5e01968",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"FILE_PATH\",\"Value\":\"$cookieFile\"}]",
+                "comment": "export tiktok cookies"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "4296766c-c6a0-44d6-a4a4-b6b20cde9a72",
+            "display_text": null,
+            "raw_input": null,
+            "comment": "đã login sẵn -> xuất lưu cookie mới"
+          }
+        ],
+        "expanded": true,
+        "continue_on_error": false,
+        "id": "420c2974-9e22-4bc8-8a13-2f44832555db",
+        "display_text": null,
+        "raw_input": null,
+        "comment": "1. Khởi tạo danh sách video & Xử lý Cookie TikTok"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.NormalBlockNode, GPMAutomateEditor.Models",
+        "nodes": [
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 1,
+            "element_xpath": null,
+            "output_variable_name": "addedIds",
+            "delay": "0,0",
+            "continue_on_error": false,
+            "id": "c6f138b2-5d9e-49af-aa35-9928d4312c66",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"|\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+            "comment": "init deduplication list"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 39,
+            "element_xpath": null,
+            "output_variable_name": null,
+            "delay": "3000,5000",
+            "continue_on_error": false,
+            "id": "6012bb0d-b71d-49b0-8258-2c29c52916ac",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"URL\",\"Value\":\"https://shop.tiktok.com/streamer/showcase/product/list\"},{\"Key\":\"TIME_OUT\",\"Value\":\"60\"}]",
+            "comment": "go to showcase list"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 44,
+            "element_xpath": "//button[normalize-space(.)=\"Thêm sản phẩm mới\"]",
+            "output_variable_name": null,
+            "delay": "0,0",
+            "continue_on_error": false,
+            "id": "e8b3a5a0-9a6b-46f3-b400-4e26c4a7aaa6",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"30\"}]",
+            "comment": "wait add new product btn"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 48,
+            "element_xpath": null,
+            "output_variable_name": null,
+            "delay": "1500,2800",
+            "continue_on_error": false,
+            "id": "5589d738-d7c6-4863-b4b1-322f82e66665",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//button[normalize-space(.)=\\\"Thêm sản phẩm mới\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+            "comment": "click add new product"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 44,
+            "element_xpath": "//div[contains(@class, \"arco-drawer\")]//div[@role=\"tab\"][normalize-space(.)=\"URL sản phẩm\"]",
+            "output_variable_name": null,
+            "delay": "0,0",
+            "continue_on_error": false,
+            "id": "ed0e910b-87d0-4fb4-8a99-73a0b7fe3e03",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"15\"}]",
+            "comment": "wait url tab"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 48,
+            "element_xpath": null,
+            "output_variable_name": null,
+            "delay": "1500,2500",
+            "continue_on_error": false,
+            "id": "1463f3a7-f5e4-489e-815f-a4ee864e643f",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//div[@role=\\\"tab\\\"][normalize-space(.)=\\\"URL sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+            "comment": "click product url tab"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ForBlockNode, GPMAutomateEditor.Models",
+            "start": "",
+            "end": "",
+            "step": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 5,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "0,0",
+                    "continue_on_error": false,
+                    "id": "8625ce90-a54a-4ec5-83b0-9ceaf4ab8ae2",
+                    "display_text": null,
+                    "raw_input": null,
+                    "comment": "exit loop"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "8a49662e-85d4-4e6d-828e-7cc43413923e",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$loopIndex >= $runCount\"}]",
+                "comment": "chặn vượt số lượng"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 1,
+                "element_xpath": null,
+                "output_variable_name": "curVid",
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "94952e4d-21d7-4ac0-b01a-27c3c2334e15",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"$videoList[$loopIndex]\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                "comment": "get video path"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 82,
+                "element_xpath": null,
+                "output_variable_name": "prodId",
+                "delay": "0,0",
+                "continue_on_error": true,
+                "id": "a4ff9789-eb50-4dbb-858d-02edc6f559f3",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"TEXT\",\"Value\":\"$curVid\"},{\"Key\":\"REGEX\",\"Value\":\"(?<=[\\\\\\\\/])\\\\d+(?=_|\\\\.mp4)\"}]",
+                "comment": "extract product id"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 1,
+                "element_xpath": null,
+                "output_variable_name": "idToken",
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "9c41e75a-8d21-48df-8c36-291db00c54b9",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"|$prodId|\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                "comment": "build id token"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                    "condition": "",
+                    "nodes": [
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 6,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "0,0",
+                        "continue_on_error": false,
+                        "id": "934ebdae-a80d-4ad1-9641-813ed2101442",
+                        "display_text": null,
+                        "raw_input": null,
+                        "comment": "skip duplicate id"
+                      }
+                    ],
+                    "expanded": true,
+                    "continue_on_error": false,
+                    "id": "46fc25e3-e4be-43c6-b2c9-e60846c6eb49",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$addedIds contains \\\"$idToken\\\"\"}]",
+                    "comment": "đã thêm trong đợt này"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ElseBlockNode, GPMAutomateEditor.Models",
+                    "nodes": [
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 1,
+                        "element_xpath": null,
+                        "output_variable_name": "addedIds",
+                        "delay": "0,0",
+                        "continue_on_error": false,
+                        "id": "2a41368a-c746-4fa3-80fc-7026451b1fa8",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"$addedIds$prodId|\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                        "comment": "mark id as processed"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 1,
+                        "element_xpath": null,
+                        "output_variable_name": "prodUrl",
+                        "delay": "0,0",
+                        "continue_on_error": false,
+                        "id": "fa4b1650-e560-4785-bb73-60fecac217ac",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"https://shop.tiktok.com/vn/pdp/$prodId\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                        "comment": "build pdp url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "500,900",
+                        "continue_on_error": false,
+                        "id": "514e0912-cf7e-41ff-9dae-565df48eea85",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//input[contains(@placeholder, \\\"Vui lòng nhập URL sản phẩm\\\")]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "click url input"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[contains(@placeholder, \"Vui lòng nhập URL sản phẩm\")]",
+                        "output_variable_name": null,
+                        "delay": "300,500",
+                        "continue_on_error": false,
+                        "id": "bd9152d3-bb00-4ed5-88c0-f4aa2adb6f2a",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"COMBO_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Control+a\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "select all url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[contains(@placeholder, \"Vui lòng nhập URL sản phẩm\")]",
+                        "output_variable_name": null,
+                        "delay": "300,600",
+                        "continue_on_error": false,
+                        "id": "0cc6929c-1725-4a6f-bb67-0b12238723b4",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"SINGLE_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Backspace\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "clear url input"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[contains(@placeholder, \"Vui lòng nhập URL sản phẩm\")]",
+                        "output_variable_name": null,
+                        "delay": "800,1400",
+                        "continue_on_error": false,
+                        "id": "6ab6058d-567e-479a-af49-a42555545a7a",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"TEXT\"},{\"Key\":\"KEY\",\"Value\":\"$prodUrl\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "type product url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "2200,3800",
+                        "continue_on_error": false,
+                        "id": "7adb16ee-8084-4609-a857-f43dac284d2b",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//button[normalize-space(.)=\\\"URL sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "click fetch url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                        "condition": "",
+                        "nodes": [
+                          {
+                            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                            "type": 48,
+                            "element_xpath": null,
+                            "output_variable_name": null,
+                            "delay": "600,1000",
+                            "continue_on_error": false,
+                            "id": "7d6caaf0-c0d5-4b9d-b1cf-c393cd3faca2",
+                            "display_text": null,
+                            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//div[contains(@class, \\\"arco-tabs-content-item-active\\\")]//label[contains(@class, \\\"arco-checkbox\\\") and not(contains(@class, \\\"arco-checkbox-checked\\\")) and not(contains(@class, \\\"arco-checkbox-disabled\\\"))]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                            "comment": "tick product checkbox"
+                          }
+                        ],
+                        "expanded": true,
+                        "continue_on_error": false,
+                        "id": "18051a90-e181-403c-b34f-a551312f93b8",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement(//div[contains(@class, 'arco-drawer')]//div[contains(@class, 'arco-tabs-content-item-active')]//label[contains(@class, 'arco-checkbox') and not(contains(@class, 'arco-checkbox-checked')) and not(contains(@class, 'arco-checkbox-disabled'))])\"}]",
+                        "comment": "nếu chưa tự tick chọn sản phẩm"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                        "condition": "",
+                        "nodes": [
+                          {
+                            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                            "type": 48,
+                            "element_xpath": null,
+                            "output_variable_name": null,
+                            "delay": "2000,3500",
+                            "continue_on_error": false,
+                            "id": "afbbba27-3ff9-4af5-91a8-c804233e4934",
+                            "display_text": null,
+                            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//button[contains(@class, \\\"pc_add_product\\\") and not(contains(@class, \\\"arco-btn-disabled\\\"))]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                            "comment": "click confirm add product"
+                          }
+                        ],
+                        "expanded": true,
+                        "continue_on_error": false,
+                        "id": "be9d0284-1e4b-4747-a17f-5929ffb3ffbf",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement(//div[contains(@class, 'arco-drawer')]//button[contains(@class, 'pc_add_product') and not(contains(@class, 'arco-btn-disabled'))])\"}]",
+                        "comment": "nếu nút Thêm sản phẩm sáng (chưa có sẵn)"
+                      }
+                    ],
+                    "expanded": true,
+                    "continue_on_error": false,
+                    "id": "4ba7dc5e-4e10-4924-b5ec-26c00969373d",
+                    "display_text": null,
+                    "raw_input": null,
+                    "comment": "thêm URL sản phẩm vào trưng bày"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "e628876f-3ca3-4c99-949f-988c0174eda3",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$prodId != \\\"\\\"\"}]",
+                "comment": "có ID sản phẩm hợp lệ"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "733a5b42-4a34-49f0-9394-4fbf19270a58",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"START\",\"Value\":\"0\"},{\"Key\":\"END\",\"Value\":\"$runCount\"},{\"Key\":\"INCREASE_BY\",\"Value\":\"1\"}]",
+            "comment": "duyệt các sản phẩm cần thêm trước"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+            "condition": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 48,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "1500,2500",
+                "continue_on_error": false,
+                "id": "67e50ffa-6247-44cd-b61e-b584f7805406",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//button[normalize-space(.)=\\\"Hủy\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                "comment": "close showcase drawer"
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "5f0ed542-44ff-48e4-b80a-92b71f9dda15",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement(//div[contains(@class, 'arco-drawer')]//button[normalize-space(.)='Hủy'])\"}]",
+            "comment": "đóng ngăn thêm sản phẩm"
+          }
+        ],
+        "expanded": true,
+        "continue_on_error": false,
+        "id": "0558e0b2-2d93-48d7-b17a-3d3eccbcbe64",
+        "display_text": null,
+        "raw_input": null,
+        "comment": "2. Thêm trước toàn bộ sản phẩm chuẩn bị up vào Trang trưng bày"
+      },
+      {
+        "$type": "GPMAutomateEditor.Models.NormalBlockNode, GPMAutomateEditor.Models",
+        "nodes": [
+          {
+            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+            "type": 36,
+            "element_xpath": null,
+            "output_variable_name": null,
+            "delay": "800,1500",
+            "continue_on_error": false,
+            "id": "75186b86-effa-47c8-b2b8-02fbcf8edb17",
+            "display_text": null,
+            "raw_input": null,
+            "comment": "open upload tab"
+          },
+          {
+            "$type": "GPMAutomateEditor.Models.ForBlockNode, GPMAutomateEditor.Models",
+            "start": "",
+            "end": "",
+            "step": "",
+            "nodes": [
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 5,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "0,0",
+                    "continue_on_error": false,
+                    "id": "5920465f-7d30-427d-9382-1f37e50ce5c5",
+                    "display_text": null,
+                    "raw_input": null,
+                    "comment": "exit loop"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "3aae7f27-5b0f-467f-8168-fef3d7c0bd0c",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$loopIndex >= $runCount\"}]",
+                "comment": "chặn vượt số lượng"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 1,
+                "element_xpath": null,
+                "output_variable_name": "currentVideo",
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "a2314ba2-7054-4782-8cc4-f461926fcc9c",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"$videoList[$loopIndex]\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                "comment": "get current video"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 82,
+                "element_xpath": null,
+                "output_variable_name": "productId",
+                "delay": "0,0",
+                "continue_on_error": true,
+                "id": "10b7a69a-bd29-45e7-8f5d-51c62b27e1f6",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"TEXT\",\"Value\":\"$currentVideo\"},{\"Key\":\"REGEX\",\"Value\":\"(?<=[\\\\\\\\/])\\\\d+(?=_|\\\\.mp4)\"}]",
+                "comment": "extract product id"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 82,
+                "element_xpath": null,
+                "output_variable_name": "videoFileName",
+                "delay": "0,0",
+                "continue_on_error": true,
+                "id": "9827ced2-a673-4bc8-b27e-bfee58540002",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"TEXT\",\"Value\":\"$currentVideo\"},{\"Key\":\"REGEX\",\"Value\":\"(?<=[\\\\\\\\/])[^\\\\\\\\/]+$\"}]",
+                "comment": "extract filename"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 39,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "2500,4000",
+                "continue_on_error": false,
+                "id": "630b3293-54e8-475b-bda6-4a2a4b6932eb",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"URL\",\"Value\":\"https://www.tiktok.com/tiktokstudio/upload?from=creator_center&tab=video\"},{\"Key\":\"TIME_OUT\",\"Value\":\"60\"}]",
+                "comment": "go to tiktok studio upload"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 44,
+                "element_xpath": "//input[@type=\"file\"]",
+                "output_variable_name": null,
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "ed45457a-2d23-4f5f-aaa9-e8c161926199",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"30\"}]",
+                "comment": "wait file input"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 55,
+                "element_xpath": "//input[@type=\"file\"]",
+                "output_variable_name": null,
+                "delay": "3000,5000",
+                "continue_on_error": false,
+                "id": "8a4328f6-a836-4f3c-b29d-c6383f5a18d4",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"FILE_PATH\",\"Value\":\"$currentVideo\"}]",
+                "comment": "uploading video..."
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 44,
+                "element_xpath": "//button[normalize-space(.)=\"Thêm\"]",
+                "output_variable_name": null,
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "b2b70959-39ff-488b-89c1-99a68b64e1ad",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"45\"}]",
+                "comment": "wait add link button"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 48,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "1500,2500",
+                    "continue_on_error": false,
+                    "id": "4d4cef59-3768-4cbf-adc8-2c512132e16a",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//button[normalize-space(.)=\\\"Thêm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                    "comment": "click add link"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 44,
+                    "element_xpath": "(//div[@role=\"dialog\"])[last()]//button[normalize-space(.)=\"Tiếp\"]",
+                    "output_variable_name": null,
+                    "delay": "0,0",
+                    "continue_on_error": false,
+                    "id": "47554077-c9da-4078-859a-2649bf9fe388",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"15\"}]",
+                    "comment": "wait next button"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 48,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "1500,2500",
+                    "continue_on_error": false,
+                    "id": "8ad6c4f8-11dd-44ab-9bd9-5077c7bae8df",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"(//div[@role=\\\"dialog\\\"])[last()]//button[normalize-space(.)=\\\"Tiếp\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                    "comment": "click next"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 44,
+                    "element_xpath": "//button[normalize-space(.)=\"Trưng bày sản phẩm\"]",
+                    "output_variable_name": null,
+                    "delay": "0,0",
+                    "continue_on_error": false,
+                    "id": "c9dde895-b4c5-44e4-b729-ba84022170f5",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"15\"}]",
+                    "comment": "wait showcase tab"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 48,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "1500,2500",
+                    "continue_on_error": false,
+                    "id": "d9cc7540-10a9-4071-8a47-4974b1f5a10d",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//button[normalize-space(.)=\\\"Trưng bày sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                    "comment": "click showcase tab"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 44,
+                    "element_xpath": "//input[@placeholder=\"Tìm kiếm sản phẩm\"]",
+                    "output_variable_name": null,
+                    "delay": "0,0",
+                    "continue_on_error": false,
+                    "id": "04c92226-66c3-4b21-816c-7aba3c04b804",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"15\"}]",
+                    "comment": "wait search input"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 48,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "500,900",
+                    "continue_on_error": false,
+                    "id": "55ffafe2-39f4-4324-b444-0e8884dc964a",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//input[@placeholder=\\\"Tìm kiếm sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                    "comment": "click search input"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 54,
+                    "element_xpath": "//input[@placeholder=\"Tìm kiếm sản phẩm\"]",
+                    "output_variable_name": null,
+                    "delay": "700,1200",
+                    "continue_on_error": false,
+                    "id": "f6d6800b-ea34-43f5-850e-c62eb8e2a36e",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"TEXT\"},{\"Key\":\"KEY\",\"Value\":\"$productId\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"25\"}]",
+                    "comment": "type product id"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 54,
+                    "element_xpath": "//input[@placeholder=\"Tìm kiếm sản phẩm\"]",
+                    "output_variable_name": null,
+                    "delay": "1800,3000",
+                    "continue_on_error": false,
+                    "id": "72d8354a-5c96-41bc-a60c-9c3712a93759",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"SINGLE_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Enter\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                    "comment": "press enter to search"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                    "condition": "",
+                    "nodes": [
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 1,
+                        "element_xpath": null,
+                        "output_variable_name": "fallbackUrl",
+                        "delay": "0,0",
+                        "continue_on_error": false,
+                        "id": "e872c6c6-e486-4c8f-b4cb-ffacd499872c",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"VALUE\",\"Value\":\"https://shop.tiktok.com/vn/pdp/$productId\"},{\"Key\":\"ALLOW_USER_INPUT\",\"Value\":\"False\"},{\"Key\":\"USER_INPUT_TYPE\",\"Value\":\"Text\"},{\"Key\":\"COMBOBOX_DATA\",\"Value\":\"Item 1, Item 2, Item 3\"},{\"Key\":\"INPUT_REQUIRED\",\"Value\":\"False\"}]",
+                        "comment": "build fallback url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 37,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1500,2500",
+                        "continue_on_error": false,
+                        "id": "1b3776d7-7354-4ff8-aafd-750a5f5e7c67",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"ACTIVE_TAB_TYPE\",\"Value\":\"BY_PREFIX_URL\"},{\"Key\":\"TAB_INDEX_OR_PREFIX_URL\",\"Value\":\"https://shop.tiktok.com\"}]",
+                        "comment": "switch to showcase tab"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1500,2500",
+                        "continue_on_error": false,
+                        "id": "3a86c886-9f2d-4e6a-8017-8daecbd7a748",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//button[normalize-space(.)=\\\"Thêm sản phẩm mới\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "click add new product"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1500,2500",
+                        "continue_on_error": false,
+                        "id": "837f7b46-ba40-4acf-9711-9ac258420cd9",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//div[@role=\\\"tab\\\"][normalize-space(.)=\\\"URL sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "click product url tab"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "500,900",
+                        "continue_on_error": false,
+                        "id": "2a363c9b-0707-4837-8928-e66564917fc3",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//input[contains(@placeholder, \\\"Vui lòng nhập URL sản phẩm\\\")]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "click url input"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[contains(@placeholder, \"Vui lòng nhập URL sản phẩm\")]",
+                        "output_variable_name": null,
+                        "delay": "300,500",
+                        "continue_on_error": false,
+                        "id": "7589d837-92be-4be9-8fcf-dd48788d0fd5",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"COMBO_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Control+a\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "select all url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[contains(@placeholder, \"Vui lòng nhập URL sản phẩm\")]",
+                        "output_variable_name": null,
+                        "delay": "300,600",
+                        "continue_on_error": false,
+                        "id": "7651d8d3-a2d7-4ea1-a940-3db6aba013b7",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"SINGLE_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Backspace\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "clear url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[contains(@placeholder, \"Vui lòng nhập URL sản phẩm\")]",
+                        "output_variable_name": null,
+                        "delay": "800,1400",
+                        "continue_on_error": false,
+                        "id": "36aa283f-21b1-4251-a1af-a542ca76f3a6",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"TEXT\"},{\"Key\":\"KEY\",\"Value\":\"$fallbackUrl\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "type fallback url"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "2200,3800",
+                        "continue_on_error": false,
+                        "id": "fccf8af2-ac57-4fd5-8e2e-b11f53999597",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//button[normalize-space(.)=\\\"URL sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "fetch fallback product"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                        "condition": "",
+                        "nodes": [
+                          {
+                            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                            "type": 48,
+                            "element_xpath": null,
+                            "output_variable_name": null,
+                            "delay": "2000,3500",
+                            "continue_on_error": false,
+                            "id": "e64d216a-bd32-4342-a0b1-6cdf3bd81ccf",
+                            "display_text": null,
+                            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//button[contains(@class, \\\"pc_add_product\\\") and not(contains(@class, \\\"arco-btn-disabled\\\"))]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                            "comment": "confirm add fallback product"
+                          }
+                        ],
+                        "expanded": true,
+                        "continue_on_error": false,
+                        "id": "481c8469-6558-4a8a-ade4-371f5220111f",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement(//div[contains(@class, 'arco-drawer')]//button[contains(@class, 'pc_add_product') and not(contains(@class, 'arco-btn-disabled'))])\"}]",
+                        "comment": "bấm thêm sản phẩm bổ sung"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                        "condition": "",
+                        "nodes": [
+                          {
+                            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                            "type": 48,
+                            "element_xpath": null,
+                            "output_variable_name": null,
+                            "delay": "1000,1800",
+                            "continue_on_error": false,
+                            "id": "01a7b803-6ff9-4580-baa9-320158e34885",
+                            "display_text": null,
+                            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"arco-drawer\\\")]//button[normalize-space(.)=\\\"Hủy\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                            "comment": "close drawer"
+                          }
+                        ],
+                        "expanded": true,
+                        "continue_on_error": false,
+                        "id": "61873955-70fd-4802-b94b-bccfd5e59a8d",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement(//div[contains(@class, 'arco-drawer')]//button[normalize-space(.)='Hủy'])\"}]",
+                        "comment": "đóng ngăn"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 37,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1500,2500",
+                        "continue_on_error": false,
+                        "id": "151f8847-fd5a-496e-aebf-2e05a3d129e4",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"ACTIVE_TAB_TYPE\",\"Value\":\"BY_PREFIX_URL\"},{\"Key\":\"TAB_INDEX_OR_PREFIX_URL\",\"Value\":\"https://www.tiktok.com\"}]",
+                        "comment": "switch back to upload tab"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "500,900",
+                        "continue_on_error": false,
+                        "id": "29689ccd-4963-456f-89c5-8c2c7f30105e",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//input[@placeholder=\\\"Tìm kiếm sản phẩm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "focus search input again"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 54,
+                        "element_xpath": "//input[@placeholder=\"Tìm kiếm sản phẩm\"]",
+                        "output_variable_name": null,
+                        "delay": "2000,3200",
+                        "continue_on_error": false,
+                        "id": "378a8e2f-8d9c-48f2-800c-e573d1bfeb3c",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"SINGLE_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Enter\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                        "comment": "search again after adding"
+                      }
+                    ],
+                    "expanded": true,
+                    "continue_on_error": false,
+                    "id": "baefa8be-711e-4612-88a6-4bd95ef673bb",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"!hasElement((//div[@role='dialog'])[last()]//input[contains(@class, 'TUXRadioStandalone-input')])\"}]",
+                    "comment": "chưa có trong trưng bày -> qua tab trưng bày thêm bổ sung"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                    "condition": "",
+                    "nodes": [
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1000,1800",
+                        "continue_on_error": false,
+                        "id": "d948a05e-c3fa-48ce-b54e-4fe17d38b9a2",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"(//div[@role=\\\"dialog\\\"])[last()]//input[contains(@class, \\\"TUXRadioStandalone-input\\\")]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "select product radio"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1500,2500",
+                        "continue_on_error": false,
+                        "id": "96c34a25-ed59-473c-998f-67e2c32bc54d",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"(//div[@role=\\\"dialog\\\"])[last()]//button[normalize-space(.)=\\\"Tiếp\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "click next after select"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 44,
+                        "element_xpath": "(//div[@role=\"dialog\"])[last()]//button[normalize-space(.)=\"Thêm\"]",
+                        "output_variable_name": null,
+                        "delay": "0,0",
+                        "continue_on_error": false,
+                        "id": "d792ae2e-4688-4bc3-8473-83a0dc05b1e0",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"15\"}]",
+                        "comment": "wait confirm add btn"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                        "type": 48,
+                        "element_xpath": null,
+                        "output_variable_name": null,
+                        "delay": "1500,2500",
+                        "continue_on_error": false,
+                        "id": "4bec24f7-4c19-4d53-8cca-1945ece0a7dd",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"(//div[@role=\\\"dialog\\\"])[last()]//button[normalize-space(.)=\\\"Thêm\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                        "comment": "confirm attach product link"
+                      }
+                    ],
+                    "expanded": true,
+                    "continue_on_error": false,
+                    "id": "3e518c18-fc60-457e-82a0-c1073fb337c7",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement((//div[@role='dialog'])[last()]//input[contains(@class, 'TUXRadioStandalone-input')])\"}]",
+                    "comment": "đã hiển thị sản phẩm -> chọn và gắn link"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ElseBlockNode, GPMAutomateEditor.Models",
+                    "nodes": [
+                      {
+                        "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                        "condition": "",
+                        "nodes": [
+                          {
+                            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                            "type": 48,
+                            "element_xpath": null,
+                            "output_variable_name": null,
+                            "delay": "800,1200",
+                            "continue_on_error": true,
+                            "id": "7f8384fa-93ad-43e9-bd15-da7b2c857780",
+                            "display_text": null,
+                            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"(//div[@role=\\\"dialog\\\"])[last()]//button[normalize-space(.)=\\\"Hủy\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                            "comment": "cancel dialog 2"
+                          }
+                        ],
+                        "expanded": true,
+                        "continue_on_error": false,
+                        "id": "b6ca94ff-790a-4cdb-834b-da0e4c693959",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement((//div[@role='dialog'])[last()]//button[normalize-space(.)='Hủy'])\"}]",
+                        "comment": "đóng hộp thoại chọn sản phẩm"
+                      },
+                      {
+                        "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                        "condition": "",
+                        "nodes": [
+                          {
+                            "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                            "type": 48,
+                            "element_xpath": null,
+                            "output_variable_name": null,
+                            "delay": "800,1200",
+                            "continue_on_error": true,
+                            "id": "70beaa3d-f473-40e7-b091-361ad4fee582",
+                            "display_text": null,
+                            "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"(//div[@role=\\\"dialog\\\"])[last()]//button[normalize-space(.)=\\\"Hủy\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                            "comment": "cancel dialog 1"
+                          }
+                        ],
+                        "expanded": true,
+                        "continue_on_error": false,
+                        "id": "b72ce0d2-e387-43cf-872e-995d83c27666",
+                        "display_text": null,
+                        "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement((//div[@role='dialog'])[last()]//button[normalize-space(.)='Hủy'])\"}]",
+                        "comment": "đóng hộp thoại loại liên kết"
+                      }
+                    ],
+                    "expanded": true,
+                    "continue_on_error": false,
+                    "id": "0223f425-1268-422b-93e1-94a67a5bce98",
+                    "display_text": null,
+                    "raw_input": null,
+                    "comment": "không tìm thấy sản phẩm -> đóng hộp thoại"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "c0cd322a-819e-4a8d-a7cf-bae7c7ee4f56",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$productId != \\\"\\\"\"}]",
+                "comment": "gắn link sản phẩm trong lúc chờ video tải lên"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 48,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "600,1200",
+                    "continue_on_error": false,
+                    "id": "714cf962-9e12-464b-931b-5c8cbe7a5a6f",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[contains(@class, \\\"public-DraftEditor-content\\\")]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                    "comment": "click caption editor"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 54,
+                    "element_xpath": "//div[contains(@class, \"public-DraftEditor-content\")]",
+                    "output_variable_name": null,
+                    "delay": "300,600",
+                    "continue_on_error": false,
+                    "id": "140372b4-dba2-4664-ac75-aa7a40f71a86",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"COMBO_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Control+a\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                    "comment": "select default filename"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 54,
+                    "element_xpath": "//div[contains(@class, \"public-DraftEditor-content\")]",
+                    "output_variable_name": null,
+                    "delay": "400,800",
+                    "continue_on_error": false,
+                    "id": "09317d16-c84e-4df8-8f2e-68029f1913b0",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"SINGLE_KEY\"},{\"Key\":\"KEY\",\"Value\":\"Backspace\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"20\"}]",
+                    "comment": "clear default filename"
+                  },
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 54,
+                    "element_xpath": "//div[contains(@class, \"public-DraftEditor-content\")]",
+                    "output_variable_name": null,
+                    "delay": "1500,2500",
+                    "continue_on_error": false,
+                    "id": "40af53ad-1e1e-4fbb-8e53-b11f6cf75eed",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"TYPE\",\"Value\":\"TEXT\"},{\"Key\":\"KEY\",\"Value\":\"$captionText\"},{\"Key\":\"DELAY_PRESS\",\"Value\":\"30\"}]",
+                    "comment": "type caption and hashtags"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "1f80f516-5d0a-4567-8254-4061e4e8a056",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$captionText != \\\"\\\"\"}]",
+                "comment": "nhập mô tả & hashtag như người thật"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 44,
+                "element_xpath": "//*[contains(text(), \"Đã tải lên\")]",
+                "output_variable_name": null,
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "80d62a43-1acc-4549-a83a-2c47f405d0b2",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"TIME_OUT\",\"Value\":\"240\"}]",
+                "comment": "chờ video tải lên xong 100%..."
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 60,
+                "element_xpath": "//button[normalize-space(.)=\"Đăng\"]",
+                "output_variable_name": null,
+                "delay": "1000,1800",
+                "continue_on_error": false,
+                "id": "c136da25-c583-47b1-a7a4-f94c989d0a90",
+                "display_text": null,
+                "raw_input": null,
+                "comment": "scroll to post button"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 48,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "3500,5500",
+                "continue_on_error": false,
+                "id": "89fc493a-21f1-40b6-80be-b8011af98e75",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//button[normalize-space(.)=\\\"Đăng\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                "comment": "click post video"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 48,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "3000,5000",
+                    "continue_on_error": true,
+                    "id": "c1e62411-6651-4470-a225-fc538679ed3f",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"CLICK_TYPE\",\"Value\":\"CLICK_XPATH\"},{\"Key\":\"XPATH\",\"Value\":\"//div[@role=\\\"dialog\\\"]//button[normalize-space(.)=\\\"Đăng ngay\\\"]\"},{\"Key\":\"POS\",\"Value\":\"\"}]",
+                    "comment": "confirm post now dialog"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "dc8fcbb2-1c0f-47e7-925a-eca8be439047",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"hasElement(//div[@role='dialog']//button[normalize-space(.)='Đăng ngay'])\"}]",
+                "comment": "xử lý popup xác nhận Đăng ngay nếu có"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.IfBlockNode, GPMAutomateEditor.Models",
+                "condition": "",
+                "nodes": [
+                  {
+                    "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                    "type": 15,
+                    "element_xpath": null,
+                    "output_variable_name": null,
+                    "delay": "0,0",
+                    "continue_on_error": true,
+                    "id": "c50c89d8-0c30-4c9e-b04b-8efd32da02ba",
+                    "display_text": null,
+                    "raw_input": "[{\"Key\":\"SOURCE_FILE\",\"Value\":\"$currentVideo\"},{\"Key\":\"DES_FILE\",\"Value\":\"$uploadedFolder\\\\$videoFileName\"}]",
+                    "comment": "move uploaded video"
+                  }
+                ],
+                "expanded": true,
+                "continue_on_error": false,
+                "id": "b4c37623-91e3-44c6-9610-6a58112b6b5f",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"CONDITION\",\"Value\":\"$moveUploaded = \\\"True\\\"\"}]",
+                "comment": "di chuyển video đã đăng sang thư mục đã đăng"
+              },
+              {
+                "$type": "GPMAutomateEditor.Models.ActionNode, GPMAutomateEditor.Models",
+                "type": 7,
+                "element_xpath": null,
+                "output_variable_name": null,
+                "delay": "0,0",
+                "continue_on_error": false,
+                "id": "ee73e384-aeeb-417b-abe0-b6422a2d02b8",
+                "display_text": null,
+                "raw_input": "[{\"Key\":\"MIN\",\"Value\":\"$postDelayMin\"},{\"Key\":\"MAX\",\"Value\":\"$postDelayMax\"}]",
+                "comment": "đang nghỉ giữa 2 lần đăng video..."
+              }
+            ],
+            "expanded": true,
+            "continue_on_error": false,
+            "id": "8ecc3b75-4e4e-4344-8be8-2084eef581ed",
+            "display_text": null,
+            "raw_input": "[{\"Key\":\"START\",\"Value\":\"0\"},{\"Key\":\"END\",\"Value\":\"$runCount\"},{\"Key\":\"INCREASE_BY\",\"Value\":\"1\"}]",
+            "comment": "lặp upload từng video"
+          }
+        ],
+        "expanded": true,
+        "continue_on_error": false,
+        "id": "7864ee29-c247-4cd4-bb28-b14b1312a788",
+        "display_text": null,
+        "raw_input": null,
+        "comment": "3. Mở song song tab TikTok Studio & Upload gắn link sản phẩm"
+      }
+    ],
+    "expanded": true,
+    "continue_on_error": false,
+    "id": "ce3881f9-d2ca-420b-b1af-36900770785e",
+    "display_text": null,
+    "raw_input": null,
+    "comment": "Main logic"
+  },
+  "after_quit": {
+    "$type": "GPMAutomateEditor.Models.NormalBlockNode, GPMAutomateEditor.Models",
+    "nodes": [],
+    "expanded": true,
+    "continue_on_error": false,
+    "id": "b01b7c0a-b4eb-411d-a67f-c660b9110b65",
+    "display_text": null,
+    "raw_input": null,
+    "comment": "After browser closed"
+  },
+  "name": "Main"
+}
