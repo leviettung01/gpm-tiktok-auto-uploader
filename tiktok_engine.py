@@ -111,13 +111,20 @@ class HumanRoutineScheduler:
     - Không cắt lẻ nhóm 3 video cùng sản phẩm qua đêm nếu trong ngày không còn đủ chỗ.
     """
 
-    def __init__(self, max_per_day: int = 10, intra_group_base_min: int = 60, seed: Optional[int] = None):
+    def __init__(
+        self,
+        max_per_day: int = 10,
+        intra_group_base_min: int = 60,
+        seed: Optional[int] = None,
+        start_override: str = "AUTO",
+    ):
         self.max_per_day = max(1, max_per_day)
         self.intra_base = max(15, intra_group_base_min)
         self.rng = random.Random(seed)
         self.counts_by_day: Dict[date, int] = {}
         self.last_dt: Optional[datetime] = None
         self.last_prod_id: Optional[str] = None
+        self.start_override = (start_override or "AUTO").strip()
 
     def _morning_start(self, target_date: date) -> datetime:
         # Khung sáng tự nhiên 07:35 - 08:20 (bội số 5 phút)
@@ -128,14 +135,24 @@ class HumanRoutineScheduler:
     def _day_end(self, target_date: date) -> datetime:
         return datetime.combine(target_date, time(22, 25))
 
-    def next_slot(self, prod_id: str, remaining_in_this_group: int = 1) -> datetime:
+    def peek_slot(self, prod_id: str, remaining_in_this_group: int = 1) -> datetime:
         now = datetime.now()
         min_valid = snap_to_5min(now + timedelta(minutes=30))
 
         if self.last_dt is None:
-            # Khởi điểm cho video đầu tiên
-            if min_valid.hour >= 21 or min_valid.hour < 7:
-                start_date = (now + timedelta(days=1)).date() if min_valid.hour >= 21 else now.date()
+            # Nếu có chỉ định mốc bắt đầu cụ thể (YYYY-MM-DD HH:MM)
+            parsed_override: Optional[datetime] = None
+            if self.start_override and self.start_override.upper() != "AUTO":
+                try:
+                    parsed_override = snap_to_5min(datetime.strptime(self.start_override, "%Y-%m-%d %H:%M"))
+                except Exception:
+                    parsed_override = None
+
+            if parsed_override and parsed_override >= min_valid:
+                cand = parsed_override
+            elif min_valid.hour >= 21 or min_valid.hour < 7:
+                # Dùng min_valid.date() để không bị lệch ngày khi qua 23:30 đêm sang 00:xx hôm sau
+                start_date = (min_valid + timedelta(days=1)).date() if min_valid.hour >= 21 else min_valid.date()
                 cand = self._morning_start(start_date)
             else:
                 jitter = self.rng.choice([0, 5, 10, 15])
@@ -177,16 +194,29 @@ class HumanRoutineScheduler:
                     next_day = cur_day + timedelta(days=1)
                     cand = self._morning_start(next_day)
 
+        if cand < min_valid:
+            cand = min_valid
+
+        # Khoá chặt khung giờ sinh hoạt ban ngày/tối (07:35 -> 22:25), không hẹn giờ nửa đêm/rạng sáng
+        if cand.hour < 7:
+            cand = self._morning_start(cand.date())
+        elif cand > self._day_end(cand.date()):
+            cand = self._morning_start(cand.date() + timedelta(days=1))
+
         # Đảm bảo không bao giờ vượt quá max_per_day của ngày được chọn
         while self.counts_by_day.get(cand.date(), 0) >= self.max_per_day:
             cand = self._morning_start(cand.date() + timedelta(days=1))
 
-        if cand < min_valid:
-            cand = min_valid
+        return cand
 
+    def commit_slot(self, cand: datetime, prod_id: str) -> None:
         self.counts_by_day[cand.date()] = self.counts_by_day.get(cand.date(), 0) + 1
         self.last_dt = cand
         self.last_prod_id = prod_id
+
+    def next_slot(self, prod_id: str, remaining_in_this_group: int = 1) -> datetime:
+        cand = self.peek_slot(prod_id=prod_id, remaining_in_this_group=remaining_in_this_group)
+        self.commit_slot(cand, prod_id)
         return cand
 
 
@@ -194,8 +224,9 @@ def clean_product_short_name(raw_title: str) -> str:
     if not raw_title:
         return "món đồ chân ái này"
     s = raw_title.strip()
-    # Bỏ các nhãn ngoặc vuông/tròn đầu câu kiểu [CHÍNH HÃNG], (MẪU MỚI), mã SKU đầu câu
-    s = re.sub(r"^(\[[^\]]+\]|\([^\)]+\))\s*", "", s)
+    # Bỏ các nhãn ngoặc vuông/tròn/ngoặc kép đầu & cuối câu kiểu 【Giảm giá...】, [CHÍNH HÃNG], (MẪU MỚI), [COD]
+    s = re.sub(r"^(?:[\[【(][^\]】)]+[\]】)]\s*)+", "", s)
+    s = re.sub(r"(?:\s*[\[【(][^\]】)]+[\]】)])+$", "", s)
     s = re.sub(r"^[A-Z0-9]{2,8}\s*[-_]\s*", "", s)
     s = re.sub(r"\s+", " ", s).strip(" -–|,.")
     # Lấy cụm ý chính gọn gàng tự nhiên (~55-72 ký tự, cắt theo từ/dấu phẩy)
@@ -331,6 +362,39 @@ class TikTokUploadRunner:
         self._last_mouse_x = 500.0
         self._last_mouse_y = 360.0
 
+    async def cdp_set_file_input(self, page: Page, video_path: str) -> None:
+        """Gán đường dẫn file cục bộ trực tiếp qua Chrome DevTools Protocol (DOM.setFileInputFiles).
+        Vượt hoàn toàn giới hạn 50MB và lỗi timeout của Playwright khi kết nối connect_over_cdp!
+        """
+        abs_path = str(Path(video_path).resolve())
+        file_inp = page.locator('xpath=//input[@type="file"]').first
+        await file_inp.wait_for(state="attached", timeout=30000)
+
+        cdp = await page.context.new_cdp_session(page)
+        try:
+            await cdp.send("DOM.enable")
+            eval_res = await cdp.send(
+                "Runtime.evaluate",
+                {
+                    "expression": "document.evaluate('//input[@type=\"file\"]', document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue",
+                },
+            )
+            obj_id = (eval_res.get("result") or {}).get("objectId")
+            if not obj_id:
+                raise RuntimeError("Không lấy được objectId của input[type=file] qua CDP.")
+            await cdp.send(
+                "DOM.setFileInputFiles",
+                {
+                    "files": [abs_path],
+                    "objectId": obj_id,
+                },
+            )
+        finally:
+            try:
+                await cdp.detach()
+            except Exception:
+                pass
+
     def _check_stop(self) -> None:
         if self.stop_event.is_set():
             raise CancelledJobError("Đã dừng tiến trình theo yêu cầu của người dùng.")
@@ -377,9 +441,13 @@ class TikTokUploadRunner:
         self._check_stop()
         await locator.wait_for(state="visible", timeout=timeout_ms)
         try:
-            await locator.scroll_into_view_if_needed(timeout=4000)
+            await locator.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+            await asyncio.sleep(0.15)
         except Exception:
-            pass
+            try:
+                await locator.scroll_into_view_if_needed(timeout=4000)
+            except Exception:
+                pass
 
         if cfg.anti_bot_mode:
             box = await locator.bounding_box()
@@ -738,7 +806,42 @@ class TikTokUploadRunner:
             await self.human_click(upload_page, next_btn_2, cfg)
 
             confirm_add = upload_page.locator('xpath=(//div[@role="dialog"])[last()]//button[normalize-space(.)="Thêm"]').first
+            await confirm_add.wait_for(state="visible", timeout=15000)
+
+            # Làm sạch ô "Tên sản phẩm sẽ hiển thị trên video" (tối đa 30 ký tự, cắt bỏ nhãn khuyến mãi 【...】/[...] và ký tự đặc biệt +, –, |, %)
+            anchor_inp = upload_page.locator('xpath=(//div[@role="dialog"])[last()]//input[not(@type="radio") and not(@type="checkbox") and not(@type="hidden")]')
+            if await anchor_inp.count() > 0 and await anchor_inp.first.is_visible():
+                cur_anchor = (await anchor_inp.first.input_value()) or ""
+                base_title = re.sub(r"[\[【(][^\]】)]*[\]】)]", " ", detected_title or cur_anchor)
+                base_title = re.sub(r"(?i)\b(giảm giá|khuyến mãi|miễn phí|freeship|flash sale|sale|cod|hàng có sẵn)\b", " ", base_title)
+                cleaned_anchor = re.sub(r"[^\w\s]", " ", base_title, flags=re.UNICODE)
+                cleaned_anchor = re.sub(r"_+", " ", cleaned_anchor)
+                cleaned_anchor = re.sub(r"\s+", " ", cleaned_anchor).strip()[:30].strip()
+                if len(cleaned_anchor) < 4:
+                    cleaned_anchor = "San pham tien ich"
+                if cleaned_anchor != cur_anchor.strip():
+                    self.log("info", f"Làm sạch tên hiển thị giỏ hàng (30 ký tự): '{cleaned_anchor}'")
+                    await anchor_inp.first.click()
+                    await self.sleep_ms(150, 300)
+                    await upload_page.keyboard.press("Control+A")
+                    await upload_page.keyboard.press("Backspace")
+                    await anchor_inp.first.fill(cleaned_anchor)
+                    await self.sleep_ms(500, 900)
+
             await self.human_click(upload_page, confirm_add, cfg)
+            await self.sleep_ms(800, 1400)
+
+            # Xác nhận hộp thoại Thêm liên kết sản phẩm đã đóng hẳn (nếu vẫn bị TikTok bắt lỗi từ khoá -> dùng tên trung tính an toàn)
+            if await confirm_add.count() > 0 and await confirm_add.is_visible():
+                if await anchor_inp.count() > 0 and await anchor_inp.first.is_visible():
+                    await anchor_inp.first.click()
+                    await upload_page.keyboard.press("Control+A")
+                    await upload_page.keyboard.press("Backspace")
+                    await anchor_inp.first.fill("San pham chinh hang")
+                    await self.sleep_ms(500, 800)
+                await confirm_add.click(force=True)
+                await self.sleep_ms(1000, 1600)
+
             self.log("success", f"Đã gắn thành công sản phẩm: {detected_title[:60] or product_id}")
             return True, detected_title
         else:
@@ -771,14 +874,63 @@ class TikTokUploadRunner:
 
     async def apply_schedule_and_submit(self, upload_page: Page, slot_dt: datetime, cfg: JobSettings) -> None:
         self.log("info", f"📅 Đang hẹn lịch đăng lúc: {slot_dt.strftime('%d/%m/%Y %H:%M')} (GMT+7)")
-        sched_radio = upload_page.locator('xpath=//label[.//input[@name="postSchedule" and @value="schedule"]]').first
-        await sched_radio.scroll_into_view_if_needed()
-        await self.human_click(upload_page, sched_radio, cfg)
+        try:
+            await upload_page.keyboard.press("Escape")
+        except Exception:
+            pass
+        await self.sleep_ms(250, 450)
 
+        sched_radio = upload_page.locator('xpath=//label[.//input[@name="postSchedule" and @value="schedule"]]').first
         date_picker = upload_page.locator('xpath=//div[@aria-label="Select date"]').first
-        await date_picker.scroll_into_view_if_needed()
-        await self.human_click(upload_page, date_picker, cfg, post_pause=False)
-        await self.sleep_ms(700, 1200)
+        await sched_radio.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+        await asyncio.sleep(0.2)
+
+        # Click vào đúng tâm nút tròn bên trái label (tránh bấm nhầm icon ⓘ bên phải hoặc bị thanh sticky đáy che)
+        for attempt in range(4):
+            if await date_picker.count() > 0 and await date_picker.first.is_visible():
+                break
+            if attempt == 0:
+                box = await sched_radio.bounding_box()
+                if box and box["width"] > 16 and box["height"] > 8:
+                    target_box = {
+                        "x": box["x"] + 6,
+                        "y": box["y"] + 2,
+                        "width": min(24.0, box["width"] * 0.4),
+                        "height": max(8.0, box["height"] - 4),
+                    }
+                    await self.move_and_click_box(upload_page, target_box, cfg, post_pause=False)
+                else:
+                    await sched_radio.click(position={"x": 10, "y": 10}, force=True)
+            else:
+                try:
+                    await upload_page.keyboard.press("Escape")
+                except Exception:
+                    pass
+                await upload_page.evaluate(
+                    """() => {
+                        const inp = document.querySelector('input[name="postSchedule"][value="schedule"]');
+                        if (inp) {
+                            inp.click();
+                            const lbl = inp.closest('label');
+                            if (lbl) lbl.click();
+                        }
+                    }"""
+                )
+            await self.sleep_ms(700, 1100)
+
+        await date_picker.wait_for(state="visible", timeout=15000)
+        await date_picker.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+        await asyncio.sleep(0.2)
+
+        # Đảm bảo bảng lịch thực sự mở (data-open="true") trước khi tìm ngày/tháng
+        for attempt in range(4):
+            if await date_picker.get_attribute("data-open") == "true":
+                break
+            if attempt == 0:
+                await self.human_click(upload_page, date_picker, cfg, post_pause=False)
+            else:
+                await date_picker.click(force=True)
+            await self.sleep_ms(650, 1050)
 
         day_xpath = (
             f'xpath=//button[contains(@class, "DatePicker__day") and @data-disabled="false" '
@@ -800,8 +952,17 @@ class TikTokUploadRunner:
             raise RuntimeError(f"Không chọn được ngày hẹn {slot_dt.strftime('%d/%m/%Y')} trên lịch TikTok (vượt quá giới hạn ngày cho phép của TikTok).")
 
         time_picker = upload_page.locator('xpath=//div[@aria-label="Select time"]').first
-        await self.human_click(upload_page, time_picker, cfg, post_pause=False)
-        await self.sleep_ms(700, 1200)
+        await time_picker.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+        await asyncio.sleep(0.2)
+
+        for attempt in range(4):
+            if await time_picker.get_attribute("data-open") == "true":
+                break
+            if attempt == 0:
+                await self.human_click(upload_page, time_picker, cfg, post_pause=False)
+            else:
+                await time_picker.click(force=True)
+            await self.sleep_ms(650, 1050)
 
         hh_str = f"{slot_dt.hour:02d}"
         mm_str = f"{slot_dt.minute:02d}"
@@ -869,6 +1030,7 @@ class TikTokUploadRunner:
         human_scheduler = HumanRoutineScheduler(
             max_per_day=cfg.max_posts_per_day,
             intra_group_base_min=cfg.schedule_gap_minutes or 60,
+            start_override=cfg.schedule_start_time,
         )
 
         succeeded = 0
@@ -921,6 +1083,8 @@ class TikTokUploadRunner:
                     break
             if upload_page is None:
                 upload_page = await context.new_page()
+            upload_page.on("dialog", lambda d: asyncio.create_task(d.accept()))
+            await self.discard_current_upload(upload_page, cfg)
 
             # Step 2: Duyệt theo từng cụm sản phẩm (mỗi cụm thường gồm 3 video v1, v2, v3)
             for grp_idx, (raw_pid, grp_videos) in enumerate(product_groups, start=1):
@@ -984,10 +1148,8 @@ class TikTokUploadRunner:
                         )
                         await self.sleep_ms(2500, 4200)
 
-                        file_inp = upload_page.locator('xpath=//input[@type="file"]').first
-                        await file_inp.wait_for(state="attached", timeout=30000)
-                        await file_inp.set_input_files(video_path)
-                        self.log("info", f"Đã chọn file video: {fname}. Đang tải lên nền...")
+                        await self.cdp_set_file_input(upload_page, video_path)
+                        self.log("info", f"Đã chọn file video (CDP Direct): {fname}. Đang tải lên nền...")
                         await self.sleep_ms(3000, 4800)
 
                         add_link_btn = upload_page.locator('xpath=//button[normalize-space(.)="Thêm"]').first
@@ -1023,6 +1185,10 @@ class TikTokUploadRunner:
                             editor_div = upload_page.locator('xpath=//div[contains(@class, "public-DraftEditor-content")]').first
                             self.log("info", f"✍️ Caption: {caption[:95]}...")
                             await self.human_type(upload_page, editor_div, caption, cfg, clear_first=True)
+                            try:
+                                await upload_page.keyboard.press("Escape")
+                            except Exception:
+                                pass
                             await self.sleep_ms(cfg.action_delay_min_ms, cfg.action_delay_max_ms)
 
                         await self.apply_post_settings(upload_page, cfg)
@@ -1034,11 +1200,14 @@ class TikTokUploadRunner:
 
                         if cfg.post_mode == "schedule":
                             if cfg.schedule_mode == "human_smart":
-                                slot_dt = human_scheduler.next_slot(prod_id=prod_id, remaining_in_this_group=remaining_in_grp)
+                                slot_dt = human_scheduler.peek_slot(prod_id=prod_id, remaining_in_this_group=remaining_in_grp)
                             else:
                                 slot_dt = compute_schedule_slot(base_sched_str, linear_sched_idx, cfg.schedule_gap_minutes)
-                                linear_sched_idx += 1
                             await self.apply_schedule_and_submit(upload_page, slot_dt, cfg)
+                            if cfg.schedule_mode == "human_smart":
+                                human_scheduler.commit_slot(slot_dt, prod_id)
+                            else:
+                                linear_sched_idx += 1
                             action_summary = f"Hẹn lịch {slot_dt.strftime('%d/%m/%Y %H:%M')}"
                         elif cfg.post_mode == "draft":
                             draft_btn = upload_page.locator('xpath=//button[normalize-space(.)="Lưu bản nháp"]').first

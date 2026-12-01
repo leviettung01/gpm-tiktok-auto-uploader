@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import time
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -254,11 +255,56 @@ class WatchToggleModel(BaseModel):
     profile_id: Optional[str] = None
 
 
+def _is_tcp_open(host: str, port: int) -> bool:
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.8)
+        return s.connect_ex((host, int(port))) == 0
+
+
+async def _wait_tcp_open(host: str, port: int, timeout_sec: float = 6.0) -> bool:
+    deadline = time.time() + timeout_sec
+    while time.time() < deadline:
+        if _is_tcp_open(host, port):
+            return True
+        await asyncio.sleep(0.5)
+    return _is_tcp_open(host, port)
+
+
 async def ensure_profile_ws_url(profile_id: str, port: Optional[int] = None) -> str:
+    # Tự làm sạch hậu tố :True / :False thừa ở cuối chuỗi raw_proxy (nếu user dán dư làm sai mật khẩu proxy SOCKS5/HTTP)
+    try:
+        prof_info = await gpm.get_profile(profile_id)
+        p_data = prof_info.get("data", {}) if isinstance(prof_info, dict) else {}
+        raw_px = (p_data.get("raw_proxy") or "").strip()
+        if raw_px.endswith(":True") or raw_px.endswith(":False") or raw_px.endswith(":true") or raw_px.endswith(":false"):
+            cleaned_px = raw_px.rsplit(":", 1)[0]
+            append_log("warning", f"Tự động chuẩn hoá chuỗi proxy bị dư hậu tố '{raw_px.rsplit(':', 1)[1]}' cho profile {profile_id}.")
+            await gpm.update_profile(profile_id, raw_proxy=cleaned_px)
+    except Exception:
+        pass
+
     res = await gpm.start_profile(profile_id, remote_debugging_port=port, skip_proxy_check=True)
     data = res.get("data", {}) if isinstance(res, dict) else {}
-    ws_url = data.get("websocket_debugging_url")
     r_port = data.get("remote_debugging_port")
+
+    # Chờ tối đa 5s cho trình duyệt mở cổng CDP; nếu vẫn đóng (do user tắt cửa sổ tay trước đó) -> stop_profile rồi bật lại mới!
+    if r_port and not await _wait_tcp_open("127.0.0.1", int(r_port), timeout_sec=5.0):
+        append_log("warning", f"Phát hiện phiên trình duyệt cũ (Port {r_port}) đã đóng tay -> đang khởi chạy lại trình duyệt mới...")
+        try:
+            await gpm.stop_profile(profile_id)
+        except Exception:
+            pass
+        await asyncio.sleep(1.5)
+        res = await gpm.start_profile(profile_id, remote_debugging_port=port, skip_proxy_check=True)
+        data = res.get("data", {}) if isinstance(res, dict) else {}
+        r_port = data.get("remote_debugging_port")
+        if r_port:
+            await _wait_tcp_open("127.0.0.1", int(r_port), timeout_sec=12.0)
+
+    ws_url = data.get("websocket_debugging_url") or ""
+    ws_url = ws_url.replace("ws://localhost:", "ws://127.0.0.1:").replace("http://localhost:", "http://127.0.0.1:")
     p_name = data.get("addition_info", {}).get("profile_name", profile_id)
     if not ws_url and r_port:
         ws_url = f"http://127.0.0.1:{r_port}"
